@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f4">
+  <title>Desafios de Python — pratique lógica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Lógica em Python, início"><span class="brand-mark">Py</span><span>lógica<span class="brand-light">.lab</span></span></a>
+    <div class="top-meta"><span class="online-dot"></span> ambiente Python no navegador</div>
+  </header>
+
+  <main id="inicio" class="layout">
+    <aside class="sidebar">
+      <div class="side-heading"><span class="eyebrow">SUA TRILHA</span><span id="progress-count">0/10</span></div>
+      <div class="progress-track"><div id="progress-bar"></div></div>
+      <nav id="challenge-list" aria-label="Lista de desafios"></nav>
+      <div class="side-note"><span class="note-icon">⌘</span><p>Resolva no seu ritmo.<br>Seu progresso fica salvo neste navegador.</p></div>
+    </aside>
+
+    <section class="workspace" aria-live="polite">
+      <div class="intro-row"><div><span class="eyebrow">PRÁTICA DE PROGRAMAÇÃO</span><h1>Treine sua lógica.<br><span>Uma linha de cada vez.</span></h1></div><div class="intro-stamp"><span>10</span><small>DESAFIOS<br>PRÁTICOS</small></div></div>
+      <div class="challenge-head"><div class="challenge-tags"><span id="challenge-level" class="tag">INICIANTE</span><span id="challenge-topic" class="topic">CONDICIONAIS</span></div><span id="challenge-number" class="challenge-number">01 / 10</span></div>
+      <h2 id="challenge-title">Par ou ímpar?</h2>
+      <p id="challenge-description" class="description"></p>
+      <div class="prompt-box"><span class="prompt-label">✳ DESAFIO</span><p id="challenge-prompt"></p></div>
+
+      <div class="editor-heading"><div><span class="eyebrow">SEU CÓDIGO</span><span class="editor-hint">Escreva sua solução em Python</span></div><button id="reset-button" class="text-button" type="button">↺ Restaurar início</button></div>
+      <div class="editor-shell"><div class="editor-top"><div class="window-dots"><i></i><i></i><i></i></div><span id="editor-filename">desafio_01.py</span><span class="language">PYTHON 3</span></div><div class="editor-body"><div class="line-numbers" id="line-numbers">1</div><textarea id="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código Python"></textarea></div></div>
+      <div class="action-row"><button id="run-button" class="run-button" type="button"><span>▶</span> Executar testes</button><button id="hint-button" class="secondary-button" type="button">Dica <span>↗</span></button><button id="solution-button" class="secondary-button" type="button">Ver solução <span>⌄</span></button></div>
+      <div id="hint-box" class="reveal-box" hidden></div>
+      <div id="solution-box" class="reveal-box solution-box" hidden></div>
+      <section id="result-box" class="result-box" hidden aria-live="polite"></section>
+      <div class="bottom-nav"><button id="previous-button" class="nav-button" type="button">← Anterior</button><span id="completion-note">Um bom começo: escolha um desafio e tente resolver.</span><button id="next-button" class="nav-button next" type="button">Próximo →</button></div>
+    </section>
+  </main>
+  <footer><span>feito para aprender, testar e tentar de novo</span><span>PYTHON · LÓGICA · PRÁTICA</span></footer>
+  <script src="script.js"></script>
+</body>
+</html>
