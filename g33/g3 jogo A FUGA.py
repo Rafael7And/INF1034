@@ -22,7 +22,7 @@ fonte = pygame.font.Font(None, 28)
 
 # 2) CONSTANTES (números que você pode mudar para ajustar o jogo)
 
-CHAO = 432            # y (altura na tela) onde fica o chão
+CHAO = 422           # y (altura na tela) onde fica o chão
 VEL_ANDAR = 5         # pixels que o personagem anda por quadro
 GRAVIDADE = 0.8       # quanto a velocidade vertical aumenta por quadro
 FORCA_PULO = 15       # velocidade para cima no começo do pulo
