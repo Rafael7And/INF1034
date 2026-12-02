@@ -196,6 +196,7 @@ while rodando:
     tela.blit(fonte.render("SETAS andar   ESPAÇO pular   SETA BAIXO agachar   Z soco", True, (0, 0, 0)), (16, 40))
 
     pygame.display.flip()      # mostra na tela tudo o que foi desenhado
-    relogio.tick(60)           # para ficar em 60 quadros por segundo(fPS)
+    relogio.tick(60)     # para ficar em 60 (fPS)
 
 pygame.quit()
+
