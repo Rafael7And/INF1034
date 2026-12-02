@@ -57,7 +57,7 @@ while rodando:
 ## apenas um soco por vez ate acaba
         if evento.key == pygame.K_Z and soco_tempo == 0:
             soco_tempo = DURACAO_SOCO
-            soco_acertou = false
+            soco_acertou = False
 
 #############----- 2 quando presionar uma TECLA(get_pressed)
 teclas = pygame.key.get_pressed() # retorna uma lista de todas as teclas
@@ -94,6 +94,30 @@ if pe > CHAO: #passou do chao?
     no_chao = True
 else:
     no_chao = False
+
+#retangulo do jogador(area do personagem p colisao)
+jogador = pygame.rect(x, pe - altura, LARGURA_JOGADOR, altura) #x,y,largura,altura
+
+#soco 
+punho = None
+if soco_tempo > 0: #existe um punho na frente do personagem
+    soco_tempo -= 1 #a cada quadro, diminui o tempo do soco
+    if direcao == 1: #olhando para a direita
+            punho = pygame.Rect(jogador.right, jogador.top + 12, 26, 14)
+    else: #olhando para a esquerda
+            punho = pygame.Rect(jogador.left - 26, jogador.top + 12, 26, 14)
+        # COLISÃO: o punho encostou no alvo?
+    if not soco_acertou and punho.colliderect(alvo):
+            soco_acertou = True
+            pontos += 1
+            alvo_piscar = 10
+
+if alvo_piscar > 0:
+    alvo_piscar -= 1
+
+# para desenhar
+tela.fill((120,190,240)) #cor do ceu
+pygame.draw.rect(tela, (90, 160, 80), (0, CHAO, LARGURA, ALTURA - CHAO)) #chao
 
 
 
