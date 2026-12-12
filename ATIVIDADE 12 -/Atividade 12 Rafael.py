@@ -9,10 +9,10 @@ tela = pygame.display.set_mode((800, 600))  # cria a janela
 pygame.display.set_caption("Atividade 12")
 relogio = pygame.time.Clock()  # conta o tempo entre uma volta e outra
 
-tileset = pygame.image.load(os.path.join(pasta, "tileset.png"))  # pedaços do mapa
+blocos = pygame.image.load(os.path.join(pasta, "blocos.png"))  # pedaços do mapa
 folha = pygame.image.load(os.path.join(pasta, "personagem.png"))  # desenhos do personagem
 
-# ---------- Dicionário: letra -> recorte no tileset (x, y, largura, altura) ----------
+# ---------- Dicionário: letra -> recorte na imagem de blocos (x, y, largura, altura) ----------
 RECORTES = {
     ".": (0, 0, 64, 64),  # terra
     "P": (64, 0, 64, 64),  # parede
@@ -28,7 +28,7 @@ with open(os.path.join(pasta, "mapa.txt")) as arquivo:
     for linha in arquivo:
         mapa.append(linha.strip())
 
-# ---------- Colisores: um quadrado para cada tile sólido ----------
+# ---------- Colisores: um quadrado para cada bloco sólido ----------
 colisores = []
 for i in range(len(mapa)):  # i = linha
     for j in range(len(mapa[i])):  # j = coluna
@@ -40,7 +40,7 @@ LINHAS = {"baixo": 0, "cima": 1, "esquerda": 2, "direita": 3}  # linha de cada d
 x = 128  # posição no mapa (não na tela)
 y = 300
 direcao = "baixo"
-frame = 0
+quadro = 0
 tempo = 0
 
 # ---------- Laço principal ----------
@@ -81,10 +81,10 @@ while rodando:
     if andando:
         tempo += dt
         if tempo > 130:  # troca de desenho
-            frame = (frame + 1) % 4
+            quadro = (quadro + 1) % 4
             tempo = 0
     else:
-        frame = 0  # parado
+        quadro = 0  # parado
 
     # ---------- Câmera: segue o personagem sem sair do mapa ----------
     cam_x = x - 368  # deixa o personagem no meio da tela
@@ -95,9 +95,9 @@ while rodando:
     # ---------- Desenho ----------
     for i in range(len(mapa)):
         for j in range(len(mapa[i])):
-            tela.blit(tileset, (j * 64 - cam_x, i * 64 - cam_y), RECORTES[mapa[i][j]])
+            tela.blit(blocos, (j * 64 - cam_x, i * 64 - cam_y), RECORTES[mapa[i][j]])
 
-    recorte = (frame * 64, LINHAS[direcao] * 80, 64, 80)  # quadro certo da folha
+    recorte = (quadro * 64, LINHAS[direcao] * 80, 64, 80)  # quadro certo da folha
     tela.blit(folha, (x - cam_x, y - cam_y), recorte)
 
     pygame.display.flip()  # mostra na janela

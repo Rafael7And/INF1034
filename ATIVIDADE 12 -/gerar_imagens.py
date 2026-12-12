@@ -1,36 +1,36 @@
-# Desenha o tileset.png e o personagem.png (só precisa rodar se quiser mudar os desenhos)
+# Desenha o blocos.png e o personagem.png (só precisa rodar se quiser mudar os desenhos)
 import os
 import pygame
 
 pasta = os.path.dirname(os.path.abspath(__file__))  # pasta deste arquivo
 
-# ---------- Tileset: 5 tiles de 64x64, um do lado do outro ----------
-tileset = pygame.Surface((320, 64))
+# ---------- Blocos: 5 blocos de 64x64, um do lado do outro ----------
+blocos = pygame.Surface((320, 64))
 for i in range(5):
-    pygame.draw.rect(tileset, (112, 84, 72), (i * 64, 0, 64, 64))  # fundo de terra em todos
-    pygame.draw.rect(tileset, (140, 108, 92), (i * 64 + 12, 16, 8, 4))  # pedrinhas
-    pygame.draw.rect(tileset, (140, 108, 92), (i * 64 + 40, 44, 8, 4))
+    pygame.draw.rect(blocos, (112, 84, 72), (i * 64, 0, 64, 64))  # fundo de terra em todos
+    pygame.draw.rect(blocos, (140, 108, 92), (i * 64 + 12, 16, 8, 4))  # pedrinhas
+    pygame.draw.rect(blocos, (140, 108, 92), (i * 64 + 40, 44, 8, 4))
 
-# tile 1: parede de pedra
-pygame.draw.rect(tileset, (62, 58, 86), (64, 0, 64, 64))
-pygame.draw.rect(tileset, (96, 90, 124), (68, 4, 56, 24))
-pygame.draw.rect(tileset, (96, 90, 124), (68, 34, 24, 26))
-pygame.draw.rect(tileset, (96, 90, 124), (98, 34, 26, 26))
+# bloco 1: parede de pedra
+pygame.draw.rect(blocos, (62, 58, 86), (64, 0, 64, 64))
+pygame.draw.rect(blocos, (96, 90, 124), (68, 4, 56, 24))
+pygame.draw.rect(blocos, (96, 90, 124), (68, 34, 24, 26))
+pygame.draw.rect(blocos, (96, 90, 124), (98, 34, 26, 26))
 
-# tile 2: cristal
-pygame.draw.polygon(tileset, (88, 224, 232), [(160, 6), (178, 30), (172, 58), (148, 58), (142, 30)])
-pygame.draw.line(tileset, (232, 248, 255), (156, 16), (156, 50), 4)
+# bloco 2: cristal
+pygame.draw.polygon(blocos, (88, 224, 232), [(160, 6), (178, 30), (172, 58), (148, 58), (142, 30)])
+pygame.draw.line(blocos, (232, 248, 255), (156, 16), (156, 50), 4)
 
-# tile 3: poça de água
-pygame.draw.ellipse(tileset, (40, 104, 160), (194, 6, 60, 52))
-pygame.draw.rect(tileset, (96, 176, 216), (208, 24, 24, 4))
-pygame.draw.rect(tileset, (96, 176, 216), (220, 38, 20, 4))
+# bloco 3: poça de água
+pygame.draw.ellipse(blocos, (40, 104, 160), (194, 6, 60, 52))
+pygame.draw.rect(blocos, (96, 176, 216), (208, 24, 24, 4))
+pygame.draw.rect(blocos, (96, 176, 216), (220, 38, 20, 4))
 
-# tile 4: cogumelo (dá para passar por cima)
-pygame.draw.rect(tileset, (232, 248, 255), (284, 30, 10, 20))
-pygame.draw.ellipse(tileset, (184, 112, 240), (270, 14, 38, 24))
+# bloco 4: cogumelo (dá para passar por cima)
+pygame.draw.rect(blocos, (232, 248, 255), (284, 30, 10, 20))
+pygame.draw.ellipse(blocos, (184, 112, 240), (270, 14, 38, 24))
 
-pygame.image.save(tileset, os.path.join(pasta, "tileset.png"))
+pygame.image.save(blocos, os.path.join(pasta, "blocos.png"))
 
 # ---------- Personagem: 4 direções (linhas) x 4 passos (colunas), 64x80 cada ----------
 folha = pygame.Surface((256, 320), pygame.SRCALPHA)
