@@ -27,6 +27,7 @@ const Telas = {
     const bA = document.querySelector('[data-acao="ataque"]'), bP = document.querySelector('[data-acao="poder"]');
     bA.dataset.icone = j.montado ? "lingua" : "soco"; bA.setAttribute("aria-label", j.montado ? "Linguada" : "Soco");
     const fogo = j.montado && j.fogo > 0; bP.hidden = !fogo && !j.municao; bP.dataset.icone = fogo ? "fogo" : "laser"; bP.querySelector("b").textContent = fogo ? j.fogo : j.municao || "";
+    for (const id in ITENS_LOJA) { const b = document.querySelector(`[data-acao="${id}"]`), n = Salvar.dados.itens[id] || 0; b.hidden = !n; b.querySelector("b").textContent = "x" + n; }
   },
 
   // mostra o poder do Caju: bolas de fogo que sobram, ou quanto tempo falta para o poder acabar
@@ -53,6 +54,8 @@ const Telas = {
   },
   loja() {
     const d = Salvar.dados; $("cofre").textContent = d.moedas; $("confirmar").hidden = true; this.compra = null;
+    $("lista-itens").innerHTML = Object.entries(ITENS_LOJA).map(([id, c]) => { const n = d.itens[id] || 0, cheio = n >= MAX_ITENS;
+      return `<button class="cor item" data-item="${id}" ${cheio || d.moedas < c.preco ? "disabled" : ""}><img src="arte/objetos/${id}.png" alt=""><span><strong>${c.nome}</strong><small>${c.efeito}</small><small>${cheio ? "Cheio" : c.preco + " moedas"}, você tem ${n}</small></span></button>`; }).join("");
     $("lista-cores").innerHTML = Object.entries(CORES_CAJU).map(([id, c]) => { const tem = d.cores.includes(id), usa = d.cor === id;
       return `<button class="cor ${usa ? "usa" : ""}" data-cor="${id}" ${!tem && d.moedas < c.preco ? "disabled" : ""}><canvas width="236" height="190" data-pele="${id}"></canvas><strong>${c.nome}</strong><small>${usa ? "Em uso" : tem ? "Usar" : c.preco + " moedas"}</small></button>`; }).join("");
     document.querySelectorAll("[data-pele]").forEach((cv) => { const id = cv.dataset.pele; CajuCor.preparar(id); this.retrato(cv, id); });
@@ -63,13 +66,21 @@ const Telas = {
     const d = Salvar.dados, c = CORES_CAJU[id];
     if (d.cores.includes(id)) { Loja.comprarCor(id); return this.loja(); }
     if (d.moedas < c.preco) return;
-    this.compra = { id, hora: performance.now() }; this.retrato($("foto-compra"), id);
-    $("titulo-compra").textContent = `Comprar o Caju ${c.nome}?`; $("texto-compra").textContent = `Custa ${c.preco} moedas. Você fica com ${d.moedas - c.preco}.`;
+    this.retrato($("foto-compra"), id); this.perguntar(id, c, `Comprar o Caju ${c.nome}?`, "");
+  },
+  escolherItem(id) {
+    const c = ITENS_LOJA[id], cv = $("foto-compra"), g = cv.getContext("2d"), im = S.textures.get("o_" + id).getSourceImage(), k = 2.6;
+    g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.drawImage(im, (cv.width - im.width * k) / 2, (cv.height - im.height * k) / 2, im.width * k, im.height * k);
+    this.perguntar(id, c, `Comprar 1 ${c.nome.toLowerCase()}?`, " Na fase, aperte o botão dele para usar.");
+  },
+  perguntar(id, c, titulo, mais) {
+    this.compra = { id, hora: performance.now() };
+    $("titulo-compra").textContent = titulo; $("texto-compra").textContent = `Custa ${c.preco} moedas. Você fica com ${Salvar.dados.moedas - c.preco}.${mais}`;
     $("confirmar").hidden = false; $("botao-cancelar").focus({ preventScroll: true });
   },
   confirmarCompra() {
     if (!this.compra || performance.now() - this.compra.hora < 400) return;   // um clique duplo na cor não pode confirmar sem querer
-    Loja.comprarCor(this.compra.id); this.loja();
+    const id = this.compra.id; if (id in ITENS_LOJA) Loja.comprarItem(id); else Loja.comprarCor(id); this.loja();
   },
   mostrarPreso() { $("texto-preso").textContent = J.ponto ? "Seus corações acabaram. Você volta da última bandeira." : "Seus corações acabaram. Você volta do começo da fase."; this.abrir("preso"); },
   mostrarVitoria(r) {
@@ -92,6 +103,7 @@ const Telas = {
       if (b.dataset.vai) this.sair(b.dataset.vai);
       if (b.dataset.fase) this.jogar(+b.dataset.fase);
       if (b.dataset.cor) this.escolherCor(b.dataset.cor);
+      if (b.dataset.item) this.escolherItem(b.dataset.item);
       if (b.dataset.opcao) { const o = b.dataset.opcao; Salvar.dados[o] = !Salvar.dados[o]; Salvar.gravar(); this.opcoes(); }
       switch (b.id) {
         case "botao-jogar": this.jogar(Math.min(Salvar.dados.fases, FASES.length) - 1); break;

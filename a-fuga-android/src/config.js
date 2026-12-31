@@ -72,6 +72,13 @@ const FASES = [
     chefe: { nome: "JUIZ DA TOGA CABEÇA DE OVO", folha: "juiz", altura: 180, l: 96, a: 156, vida: 21, tiro: "FAKE!", ataques: ["salto", "tiro", "chuva", "investida", "leque"], cai: "esfera", falas: ["FAKE NEWS!", "ESTADO DEMOCRÁTICO!", "JURISDIQUÊS!"] } },
 ];
 
+// itens à venda na loja: ficam guardados e são usados na fase com um botão (no máximo 9 de cada)
+const MAX_ITENS = 9;
+const ITENS_LOJA = {
+  pastel: { nome: "Pastel", preco: 40, efeito: "Recupera 2 vidas" },
+  caldo: { nome: "Caldo de cana", preco: 25, efeito: `Corre mais por ${JOGADOR.caldo} segundos` },
+};
+
 // cores do Caju à venda na loja (com moedas do jogo): [corpo, sombra do corpo, crista], do escuro ao claro
 const CORES_CAJU = {
   brasil: { nome: "Brasileiro", preco: 0, mostra: "#14a04e" },

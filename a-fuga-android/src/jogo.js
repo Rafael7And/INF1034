@@ -271,6 +271,7 @@ const Jogo = {
     if (livre) {
       if (C.usar("ataque")) { if (j.montado) { if (!j.lingua) { for (const k of [...J.caixas]) if ((k.x - j.x) * j.dir > 0 && Math.abs(k.x - j.x) < 100 && k.y > j.y - j.a + 10 && k.y - k.a < j.y - 4) this.quebrarCaixa(k); j.lingua = { t: 0, vai: true, comp: 0, preso: null }; Som.tocar("lingua"); } } else if (!j.soco) { j.soco = JOGADOR.soco; j.bateu.clear(); Som.tocar("soco"); if (j.chao) j.vx += j.dir * 60; } }
       if (C.usar("poder")) this.usarPoder(j);
+      for (const id in ITENS_LOJA) if (C.usar(id)) this.usarItem(id);
     }
     if (j.soco > 0.06 && j.soco < 0.24) this.golpe(j);
     if (j.lingua) this.passoLingua(j, dt);
@@ -456,6 +457,17 @@ const Jogo = {
     const dx = j.x - o.x, dy = j.y - alto - o.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, (300 + 500 * o.puxa) * dt); o.x += (dx / d) * v; o.y += (dy / d) * v;
   },
   sumiuNoBuraco(o) { return o.puxa || (o.y > CHAO - 30 && o.vy > 0 && !this.temChao(o.x - 11, o.x + 11)); },   // nada se perde no buraco: volta para o jogador
+  consumir(id) {                                            // efeito do pastel e do caldo de cana
+    const j = J.j, alto = j.y - (j.montado ? 160 : 130);
+    if (id === "caldo") { j.caldo = JOGADOR.caldo; this.texto(j.x, alto, "CALDO DE CANA!", "#d8f06a", 26); }
+    else { const g = Math.min(2, 5 - j.vidas); j.vidas += g; this.texto(j.x, alto, `PASTEL! +${g} VIDA${g > 1 ? "S" : ""}`, "#ffd27a", 26); }
+  },
+  usarItem(id) {                                            // item comprado na loja: só gasta se for servir para alguma coisa
+    const j = J.j, d = Salvar.dados; if (!d.itens[id]) return;
+    const nao = id === "pastel" ? j.vidas >= 5 && "VIDAS CHEIAS" : j.caldo > 0 && "JÁ ESTÁ CORRENDO";
+    if (nao) return this.texto(j.x, j.y - (j.montado ? 160 : 130), nao, "#ffffff", 22);
+    d.itens[id]--; Salvar.gravar(); this.consumir(id); Som.tocar("item"); this.impacto(j.x, j.y - 50, 0xffffff, 0.6); Telas.placar();
+  },
   todasAsMoedas() {                                         // pegou todas as moedas da fase: ganha uma vida
     const j = J.j, cheio = j.vidas >= 5; if (cheio) J.pontos += 500; else j.vidas++;
     this.texto(j.x, j.y - 175, "TODAS AS MOEDAS!", "#ffd84a", 30); this.texto(j.x, j.y - 140, cheio ? "+500 PONTOS" : "+1 VIDA!", "#ff8a9a", 28);
@@ -480,8 +492,7 @@ const Jogo = {
       if (i.t > 0.3 && bate(eu, caixaDe(i))) {
         i.fora = true; i.sp.destroy(); Som.tocar("item"); this.impacto(i.x, i.y - 18, 0xffffff, 0.5);
         if (i.tipo === "laser") { j.municao += JOGADOR.tirosLaser; J.pontos += PONTOS.laser; this.texto(j.x, j.y - 130, "LASER!", "#7fe8ff", 26); }
-        else if (i.tipo === "caldo") { j.caldo = JOGADOR.caldo; this.texto(j.x, j.y - 130, "CALDO DE CANA!", "#d8f06a", 26); }
-        else if (i.tipo === "pastel") { const g = Math.min(2, 5 - j.vidas); if (g > 0) j.vidas += g; else J.pontos += 50; this.texto(j.x, j.y - 130, g > 0 ? `PASTEL! +${g} VIDA${g > 1 ? "S" : ""}` : "PASTEL! +50", "#ffd27a", 26); }
+        else if (i.tipo in ITENS_LOJA) { if (i.tipo === "pastel" && j.vidas >= 5) { J.pontos += 50; this.texto(j.x, j.y - 130, "PASTEL! +50", "#ffd27a", 26); } else this.consumir(i.tipo); }
         else if (j.vidas < 5) { j.vidas++; this.texto(j.x, j.y - 130, "+1 VIDA!", "#ff8a9a", 26); } else J.pontos += 50;
         Telas.placar();
       } else if (i.y > 800) { i.fora = true; i.sp.destroy(); }

@@ -20,6 +20,7 @@
 <div id="dica" role="status" hidden></div>
 
 <div id="toque" hidden>
+  <div class="mao itens"><span data-acao="pastel" data-tecla="1" data-icone="pastel" role="button" aria-label="Comer pastel" hidden><b></b></span><span data-acao="caldo" data-tecla="2" data-icone="caldo" role="button" aria-label="Beber caldo de cana" hidden><b></b></span></div>
   <div class="mao esq"><span data-acao="esq" data-tecla="←" role="button" aria-label="Esquerda"></span><span data-acao="baixo" data-tecla="↓" role="button" aria-label="Agachar"></span><span data-acao="dir" data-tecla="→" role="button" aria-label="Direita"></span></div>
   <div class="mao dir"><span data-acao="poder" data-tecla="X" data-icone="fogo" role="button" aria-label="Poder" hidden><b></b></span><span data-acao="ataque" data-tecla="Z" data-icone="soco" role="button" aria-label="Soco"></span><span data-acao="pulo" data-tecla="Espaço" role="button" aria-label="Pular"></span></div>
 </div>
@@ -38,7 +39,7 @@
 
 <section class="tela" id="tela-fases" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Escolha a fase</h2></header><div id="lista-fases"></div></section>
 
-<section class="tela" id="tela-loja" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Loja do Caju</h2><span class="cofre"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="cofre">0</b></span></header><p>Junte moedas nas fases e troque a cor do Caju.</p><div id="lista-cores"></div>
+<section class="tela" id="tela-loja" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Loja do Caju</h2><span class="cofre"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="cofre">0</b></span></header><h3>Para usar na fase</h3><div id="lista-itens"></div><h3>Cores do Caju</h3><div id="lista-cores"></div>
   <div id="confirmar" class="escura" role="dialog" aria-modal="true" aria-labelledby="titulo-compra" hidden><div class="cartao"><canvas id="foto-compra" width="236" height="190"></canvas><h2 id="titulo-compra"></h2><p id="texto-compra"></p><div class="linha"><button class="leve" id="botao-cancelar">Cancelar</button><button class="forte" id="botao-confirmar">Confirmar</button></div></div></div></section>
 
 <section class="tela escura" id="tela-pausa" hidden><div class="menu"><h2>Pausa</h2><button class="forte" id="botao-continuar">Continuar</button><button id="botao-recomecar">Recomeçar a fase</button><button data-vai="inicio">Sair para o menu</button><div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button><button class="leve so-computador" data-opcao="botoes"></button></div></div></section>
