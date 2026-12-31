@@ -89,17 +89,19 @@ def redondo(tipo):
 
 
 def cristo():
-    """Cristo Redentor visto de longe, para o alto do morro"""
-    t = Tela(64, 78)
-    P = [(118, 134, 150), (150, 164, 176), (182, 194, 200), (210, 218, 220), (232, 236, 232), (250, 250, 242)]
-    t.pintar(t.poli([(24, 58, 1), (40, 58, 1), (43, 77, 1), (21, 77, 1)], False), P[:1] + P[:5], 7, 1)
-    t.pintar(t.poli([(27, 20), (37, 20), (39, 40), (41, 60, 1), (23, 60, 1), (25, 40)]), P, 8, 1)
-    t.pintar(t.poli([(2, 19, 1), (12, 17), (32, 16), (52, 17), (62, 19, 1), (62, 23, 1), (52, 26), (40, 31), (32, 26), (24, 31), (12, 26), (2, 23, 1)]), P, 6, 1)
-    t.pintar(t.poli(el(32, 10, 5, 6.5)), P, 6, 1)
-    for x in (28, 32, 36):
-        for y in range(36, 58):
-            t.ponto(x, y, P[1])
-    return img(t)
+    """Cristo Redentor visto de longe, no tamanho exato em que aparece no alto do morro"""
+    im = Image.new("RGBA", (47, 54)); d = ImageDraw.Draw(im); m = 23
+    CL, ME, SO, ES = (246, 243, 230, 255), (212, 214, 212, 255), (164, 174, 188, 255), (112, 126, 150, 255)
+    d.rectangle((m - 6, 44, m + 6, 53), fill=ME); d.rectangle((m + 2, 44, m + 6, 53), fill=SO); d.line((m - 6, 44, m + 6, 44), fill=CL)   # pedestal
+    d.polygon([(m - 4, 14), (m + 4, 14), (m + 5, 43), (m - 5, 43)], fill=ME)                                                             # manto
+    d.polygon([(m + 1, 18), (m + 4, 14), (m + 5, 43), (m + 2, 43)], fill=SO); d.line((m - 3, 18, m - 4, 42), fill=CL); d.line((m, 24, m, 42), fill=SO)
+    d.polygon([(2, 11), (m, 10), (m, 19), (m - 8, 17), (6, 14), (2, 13)], fill=ME); d.polygon([(44, 11), (m, 10), (m, 19), (m + 8, 17), (40, 14), (44, 13)], fill=ME)  # braços
+    d.line((2, 11, 44, 11), fill=CL); d.line((7, 14, m - 8, 17), fill=SO); d.line((39, 14, m + 8, 17), fill=SO); d.line((m - 4, 19, m + 4, 19), fill=SO)
+    d.rectangle((m - 2, 3, m + 2, 9), fill=ME); d.line((m - 1, 2, m + 1, 2), fill=ME); d.line((m - 2, 3, m - 2, 8), fill=CL); d.line((m + 2, 4, m + 2, 9), fill=SO)      # cabeça
+    a = np.array(im); cheio = a[..., 3] > 0
+    v = np.pad(cheio, 1); perto = v[:-2, 1:-1] | v[2:, 1:-1] | v[1:-1, :-2] | v[1:-1, 2:]
+    a[perto & ~cheio] = ES
+    return Image.fromarray(a)
 
 
 def van():
