@@ -21,7 +21,7 @@ const Telas = {
     if (!J) return; const j = J.j, v = $("vidas"), n = Math.max(JOGADOR.vidas, j.vidas);
     if (v.children.length !== n) v.innerHTML = '<img src="arte/objetos/vida.png" alt="">'.repeat(n);
     [...v.children].forEach((c, i) => c.classList.toggle("vazio", i >= j.vidas)); v.setAttribute("aria-label", j.vidas + " vidas");
-    $("moedas").textContent = J.moedasPegas + (J.extra || 0); $("pontos").textContent = J.pontos;
+    $("moedas").textContent = `${J.moedasPegas}/${J.totalMoedas}` + (J.extra ? ` +${J.extra}` : ""); $("pontos").textContent = J.pontos;
     $("arma").hidden = !j.municao; $("municao").textContent = j.municao;
     const c = J.chefe; $("chefe").hidden = !c; if (c) { $("nome-chefe").textContent = c.nome; $("vida-chefe").style.width = (100 * c.vida) / c.vidaMax + "%"; }
     const bA = document.querySelector('[data-acao="ataque"]'), bP = document.querySelector('[data-acao="poder"]');
