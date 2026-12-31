@@ -48,6 +48,7 @@ const Telas = {
   // Botão voltar do Android. Devolve "sair" quando é para fechar o aplicativo.
   voltar() {
     if (this.atual === "inicio" || this.atual === "carga" || !window.pronto) return "sair";
+    if (this.atual === "loja" && this.compra) { this.loja(); return "ficou"; }   // só fecha a janela de confirmar a compra
     if (this.atual === null || this.atual === "pausa") this.alternarPausa(); else this.sair("inicio");
     return "ficou";
   },
