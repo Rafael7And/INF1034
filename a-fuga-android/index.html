@@ -38,7 +38,8 @@
 
 <section class="tela" id="tela-fases" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Escolha a fase</h2></header><div id="lista-fases"></div></section>
 
-<section class="tela" id="tela-loja" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Loja do Caju</h2><span class="cofre"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="cofre">0</b></span></header><p>Junte moedas nas fases e troque a cor do Caju.</p><div id="lista-cores"></div></section>
+<section class="tela" id="tela-loja" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Loja do Caju</h2><span class="cofre"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="cofre">0</b></span></header><p>Junte moedas nas fases e troque a cor do Caju.</p><div id="lista-cores"></div>
+  <div id="confirmar" class="escura" role="dialog" aria-modal="true" aria-labelledby="titulo-compra" hidden><div class="cartao"><canvas id="foto-compra" width="236" height="190"></canvas><h2 id="titulo-compra"></h2><p id="texto-compra"></p><div class="linha"><button class="leve" id="botao-cancelar">Cancelar</button><button class="forte" id="botao-confirmar">Confirmar</button></div></div></div></section>
 
 <section class="tela escura" id="tela-pausa" hidden><div class="menu"><h2>Pausa</h2><button class="forte" id="botao-continuar">Continuar</button><button id="botao-recomecar">Recomeçar a fase</button><button data-vai="inicio">Sair para o menu</button><div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button><button class="leve so-computador" data-opcao="botoes"></button></div></div></section>
 

@@ -52,10 +52,24 @@ const Telas = {
       return `<button class="fase" data-fase="${i}" ${aberta ? "" : "disabled"} style="background-image:url(arte/fundos/mini${i + 1}.jpg)"><span class="num">${i + 1}</span><span class="info"><strong>${f.nome}</strong><small>${aberta ? (d.recordes[i] ? "Recorde: " + d.recordes[i] : f.cidade) : "Termine a fase " + i}</small><span class="estrelas" aria-label="${e} de 3 estrelas">${[0, 1, 2].map((k) => `<i class="${k < e ? "sim" : ""}"></i>`).join("")}</span></span></button>`; }).join("");
   },
   loja() {
-    const d = Salvar.dados; $("cofre").textContent = d.moedas;
+    const d = Salvar.dados; $("cofre").textContent = d.moedas; $("confirmar").hidden = true; this.compra = null;
     $("lista-cores").innerHTML = Object.entries(CORES_CAJU).map(([id, c]) => { const tem = d.cores.includes(id), usa = d.cor === id;
       return `<button class="cor ${usa ? "usa" : ""}" data-cor="${id}" ${!tem && d.moedas < c.preco ? "disabled" : ""}><canvas width="236" height="190" data-pele="${id}"></canvas><strong>${c.nome}</strong><small>${usa ? "Em uso" : tem ? "Usar" : c.preco + " moedas"}</small></button>`; }).join("");
-    document.querySelectorAll("[data-pele]").forEach((cv) => { const id = cv.dataset.pele; CajuCor.preparar(id); cv.getContext("2d").drawImage(S.textures.get("c_parado" + (id === "brasil" ? "" : "@" + id)).getSourceImage(), 0, 0); });
+    document.querySelectorAll("[data-pele]").forEach((cv) => { const id = cv.dataset.pele; CajuCor.preparar(id); this.retrato(cv, id); });
+  },
+  retrato(cv, id) { const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.drawImage(S.textures.get("c_parado" + (id === "brasil" ? "" : "@" + id)).getSourceImage(), 0, 0); },
+  // tocar numa cor que ainda não é sua abre a pergunta; só o botão Confirmar gasta as moedas
+  escolherCor(id) {
+    const d = Salvar.dados, c = CORES_CAJU[id];
+    if (d.cores.includes(id)) { Loja.comprarCor(id); return this.loja(); }
+    if (d.moedas < c.preco) return;
+    this.compra = { id, hora: performance.now() }; this.retrato($("foto-compra"), id);
+    $("titulo-compra").textContent = `Comprar o Caju ${c.nome}?`; $("texto-compra").textContent = `Custa ${c.preco} moedas. Você fica com ${d.moedas - c.preco}.`;
+    $("confirmar").hidden = false; $("botao-cancelar").focus({ preventScroll: true });
+  },
+  confirmarCompra() {
+    if (!this.compra || performance.now() - this.compra.hora < 400) return;   // um clique duplo na cor não pode confirmar sem querer
+    Loja.comprarCor(this.compra.id); this.loja();
   },
   mostrarPreso() { $("texto-preso").textContent = J.ponto ? "Seus corações acabaram. Você volta da última bandeira." : "Seus corações acabaram. Você volta do começo da fase."; this.abrir("preso"); },
   mostrarVitoria(r) {
@@ -77,7 +91,7 @@ const Telas = {
       const b = e.target.closest("button"); if (!b) return; Som.ligar(); Som.tocar("botao");
       if (b.dataset.vai) this.sair(b.dataset.vai);
       if (b.dataset.fase) this.jogar(+b.dataset.fase);
-      if (b.dataset.cor) { Loja.comprarCor(b.dataset.cor); this.loja(); }
+      if (b.dataset.cor) this.escolherCor(b.dataset.cor);
       if (b.dataset.opcao) { const o = b.dataset.opcao; Salvar.dados[o] = !Salvar.dados[o]; Salvar.gravar(); this.opcoes(); }
       switch (b.id) {
         case "botao-jogar": this.jogar(Math.min(Salvar.dados.fases, FASES.length) - 1); break;
@@ -85,6 +99,8 @@ const Telas = {
         case "botao-recomecar": this.jogar(this.faseEscolhida); break;
         case "botao-tentar": this.jogar(this.faseEscolhida, Jogo.volta()); break;
         case "botao-proxima": Loja.mostrarAnuncio("entre-fases").finally(() => this.jogar(this.faseEscolhida + 1, null, J?.j.vidas)); break;
+        case "botao-confirmar": this.confirmarCompra(); break;
+        case "botao-cancelar": this.loja(); break;
         case "botao-de-novo": this.jogar(this.faseEscolhida); break;
       }
     });

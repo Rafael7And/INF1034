@@ -15,7 +15,7 @@ const Controles = {
   },
   iniciar() {
     addEventListener("keydown", (e) => {
-      if (e.code === "Escape" || e.code === "KeyP") { if (!e.repeat) Telas.alternarPausa(); return; }
+      if (e.code === "Escape" || e.code === "KeyP") { if (!e.repeat) { if (Telas.compra) Telas.loja(); else Telas.alternarPausa(); } return; }
       const a = this.mapa[e.code]; if (!a || !Jogo.jogando) return;
       e.preventDefault(); if (!e.repeat) { this.teclas.add(a); this.apertar(a); this.juntar(); }
     });
