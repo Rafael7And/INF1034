@@ -28,7 +28,7 @@ const Jogo = {
     for (const n of NOMES_CAJU) c.load.image("c_" + n, `caju/${n}.png`);
     for (const n in FOLHAS) c.load.spritesheet("g_" + n, `gente/${n}.png`, { frameWidth: FOLHAS[n][0], frameHeight: FOLHAS[n][1] });
     for (const n of ["moeda0", "moeda1", "moeda2", "moeda3", "ovo", "ovo_racha", "lingua_ponta", "lingua_meio", "coco", "vaso", "pinha", "pedra", "van", "fogo0", "fogo1", "papel0", "papel1", "drone0", "drone1",
-      "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "moto", "vida", "laser", "caixa", "esfera"]) c.load.image("o_" + n, `objetos/${n}.png`);
+      "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "cone", "placa", "pa", "moto", "vida", "laser", "caixa", "esfera"]) c.load.image("o_" + n, `objetos/${n}.png`);
     for (const t of ["rua", "rua_n", "terra", "terra_n"]) for (const n of [2, 3, 4]) c.load.image(`o_buraco_${t}${n}`, `objetos/buraco_${t}${n}.png`);
     c.load.image("frente", "fundos/frente.png");
     for (let f = 1; f <= 5; f++) for (let i = 0; i < 8; i++) c.load.image(`f${f}_${i}`, `fundos/f${f}_${i}.jpg`);
@@ -56,7 +56,7 @@ const Jogo = {
       numero, fase, mapa, tempo: volta?.tempo || 0, cam: 0, treme: 0, para: 0, fim: null,
       caixas: [], barras: [], inimigos: [], tiros: [], itens: [], moedas: [], caindo: [], molas: [], bandeiras: [], motos: [], efeitos: [], textos: [], ondas: [],
       ovos: [], cajuSolto: null, chefe: null, van: null, moedasPegas: volta?.moedas || 0, totalMoedas: 0, pontos: volta?.pontos || 0, prisoes: volta?.prisoes || 0,
-      pegas: new Set(volta?.pegas || []), ponto: volta?.ponto || null, enfeites: [], proxFala: 0,
+      pegas: new Set(volta?.pegas || []), ponto: volta?.ponto || null, enfeites: [], obras: [], proxFala: 0,
     };
     const x0 = J.ponto ? J.ponto.x : 110;
     J.j = { x: x0, y: CHAO, l: 30, a: 82, vx: 0, vy: 0, dir: 1, chao: true, chaoTempo: 0.1, baixo: false, vidas: JOGADOR.vidas, inv: 0, soco: 0, bateu: new Set(), anim: 0, seguro: x0,
@@ -92,6 +92,20 @@ const Jogo = {
         for (let q = ini; q < fimx - 0.5; q += parte) { const im = por(ch, q - m * PX, 497, PX, 2, 0, 0); im.setCrop(m, 0, Math.min(w - 2 * m, (fimx - q) / PX), h); }
       }
     }
+    // obra em volta dos buracos: é só desenho, ninguém bate nela
+    const avisos = ["EM MANUTENÇÃO", "ESTAMOS EM OBRAS", "DESCULPE O TRANSTORNO", "OBRA SEM PRAZO"], escuro = fase.clima === "vagalumes" || fase.clima === "chuva" ? 0xa8b0e0 : 0xffffff;
+    mapa.buracos.forEach((b, i) => {
+      for (const x of [b.x1 - 24, b.x2 + 24]) if (this.temChao(x - 14, x + 14) && this.temChao(x, x)) por("o_cone", x, CHAO - 5, PX * 0.85, 7).setTint(escuro);
+      const x = [b.x1 - 98, b.x2 + 98].find((q) => [-60, 0, 60].every((k) => this.temChao(q + k, q + k))); if (x === undefined) return;
+      const o = { x, meio: (b.x1 + b.x2) / 2, l: b.x2 - b.x1, i, luz: [], jogou: false };
+      por("o_placa", x, CHAO - 7, PX, 6).setTint(escuro);
+      [[fase.obra, 63, 16, "#8a1c14"], [avisos[i % avisos.length], 50, 9, "#1a1022"]].forEach(([frase, y, alt, cor]) => {
+        const tx = S.add.text(x, CHAO - y, frase, { fontFamily: "Jersey, sans-serif", fontSize: 44, color: cor }).setOrigin(0.5).setDepth(6);
+        tx.setScale(Math.min(alt / 26, 110 / tx.width));
+      });
+      for (const k of [-1, 1]) o.luz.push(por("brilho", x + k * 47.5, CHAO - 88, 0.5, 7, 0.5, 0.5).setBlendMode("ADD").setTint(0xffa030));
+      o.pa = por("o_pa", o.meio, 0, PX, 3, 0.5, 0).setTint(escuro); J.obras.push(o);
+    });
     const fixo = (im, sf = 0) => im.setScrollFactor(sf), noite = fase.clima === "chuva" || fase.clima === "vagalumes";
     J.raios = noite ? null : fixo(S.add.image(0, 0, "raios").setOrigin(1, 0).setDepth(44).setBlendMode("ADD").setAlpha(numero === 3 ? 0.8 : 0.55).setTint(numero === 3 ? 0xffb070 : 0xffffff));
     J.borda = fixo(S.add.image(0, 0, "borda").setOrigin(0, 0).setDepth(46).setAlpha(noite ? 0.95 : 0.45));
@@ -672,6 +686,13 @@ const Jogo = {
     for (const i of J.itens) i.sp.setPosition(i.x, i.y - 4 + Math.sin(t * 5) * 4);
     for (const b of J.barras) { const v = Math.abs(b.x - cam - L / 2) < L / 2 + b.l && b.y < 700, tr = b.tipo === "x" && b.pisou && b.cai < 1 ? Math.sin(t * 70) * 2 : 0; for (const [s, dx] of b.partes) { s.setVisible(v); s.setPosition(b.x + dx + tr, b.y); } }
     for (const o of J.caindo) if (o.sp.visible && !o.preso) o.sp.setPosition(o.x + (o.estado === "treme" ? Math.sin(t * 60) * 3 : 0), o.y).setRotation(o.estado === "cai" ? o.y * 0.02 : Math.sin(t * 2 + o.x) * 0.06); else if (o.preso) o.sp.setPosition(o.x, o.y - 10);
+    for (const o of J.obras) {                               // luzes piscam e uma pá joga terra para fora do buraco
+      if (Math.abs(o.meio - cam - L / 2) > L / 2 + 260) continue;
+      const lado = Math.floor(t * 2.6 + o.i) % 2; o.luz.forEach((l, k) => l.setAlpha(k === lado ? 1 : 0.08));
+      const f = (t * 0.55 + o.i * 0.37) % 1, sobe = Math.sin(Math.min(1, f * 2) * Math.PI);
+      o.pa.setPosition(o.meio + Math.sin(o.i * 5) * o.l * 0.2, 590 - sobe * 62).setRotation(f < 0.25 ? 0 : -sobe * 0.5);
+      if (f < 0.25) o.jogou = false; else if (!o.jogou) { o.jogou = true; for (let k = 0; k < 6; k++) this.voar("ponto", o.pa.x, 534, { esc: sorteio(0.4, 0.9), vx: sorteio(-90, -10), vy: sorteio(-230, -120), g: 800, giro: 6, t: 0.6, cor: [0x8a5a34, 0x6e4426, 0xa8794a][k % 3], prof: 4 }); }
+    }
     for (const m of J.molas) {                               // brilho e seta avisam que dá para pular em cima
       const p = Math.sin(t * 5); m.sp.setTexture(m.t > 0.08 ? "o_trampolim_baixo" : "o_trampolim");
       m.luz.setAlpha(0.72 + p * 0.25).setScale(1.6 + p * 0.12); m.seta.setY(m.y - 82 - Math.abs(p) * 12).setVisible(m.t <= 0);

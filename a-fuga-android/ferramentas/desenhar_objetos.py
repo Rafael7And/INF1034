@@ -187,6 +187,38 @@ def guarda_sol(baixo=False):
     return img(t)
 
 
+def cone():
+    t = Tela(56, 66)
+    t.pintar(t.poli([(5, 54), (51, 54), (53, 62), (3, 62)], False), FOGO[:5] + FOGO[3:4], 7)
+    m = t.pintar(t.poli([(24, 5), (32, 5), (45, 55), (11, 55)], False), FOGO[:5] + FOGO[4:5], 14)
+    for y in (18, 36):
+        t.pintar(t.poli([(0, y), (56, y), (56, y + 9), (0, y + 9)], False), OSSO[1:] + OSSO[5:], 12, 0, dentro=m)
+    return img(t)
+
+
+def placa():
+    """placa de obra; o jogo escreve o texto por cima"""
+    t = Tela(180, 124)
+    for x in (30, 144):
+        t.pintar(t.poli([(x, 60), (x + 7, 60), (x + 7, 120), (x, 120)], False), METAL, 5)
+        t.pintar(t.poli([(x - 9, 115), (x + 16, 115), (x + 16, 121), (x - 9, 121)], False), METAL, 4)
+    m = t.pintar(t.poli([(6, 22), (174, 22), (174, 86), (6, 86)], False), OURO[1:] + OURO[4:5], 7)
+    for y0, y1 in ((22, 32), (76, 86)):                      # faixas pretas e amarelas
+        for x in range(-6, 180, 20):
+            t.pintar(t.poli([(x + 8, y0), (x + 18, y0), (x + 10, y1), (x, y1)], False), SAPATO[1:5] + SAPATO[3:5], 9, 0, dentro=m)
+    for x in (24, 156):                                      # lâmpadas
+        t.pintar(t.poli([(x - 7, 17), (x + 7, 17), (x + 7, 22), (x - 7, 22)], False), METAL, 4)
+        t.pintar(t.poli(el(x, 11, 7, 7)), FOGO, 7)
+    return img(t)
+
+
+def pa():
+    t = Tela(34, 96)
+    t.pintar(t.tubo([(17, 34), (17, 92)], [2.6, 2.6]), MADEIRA, 4)
+    t.pintar(t.poli([(7, 12, 1), (17, 4), (27, 12, 1), (27, 30), (21, 38), (13, 38), (7, 30)]), METAL, 9)
+    return img(t)
+
+
 def barra(largura, tipo):
     """plataforma: madeira, concreto, tronco ou pedra"""
     t = Tela(largura, 34)
@@ -306,6 +338,7 @@ def principal():
     for n in ("madeira", "concreto", "tronco", "pedra"):
         salvar(barra(258 if n == "madeira" else 252, n), "objetos", f"barra_{n}.png")
     salvar(moto(), "objetos", "moto.png")
+    salvar(cone(), "objetos", "cone.png"); salvar(placa(), "objetos", "placa.png"); salvar(pa(), "objetos", "pa.png")
 
 
 if __name__ == "__main__":
