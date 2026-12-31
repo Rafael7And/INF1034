@@ -107,7 +107,7 @@ const Telas = {
   voltar() {
     if (this.atual === "inicio" || this.atual === "carga" || !window.pronto) return "sair";
     if (this.atual === "loja" && this.compra) { this.loja(); return "ficou"; }   // só fecha a janela de confirmar a compra
-    if (this.atual === "par") { if (!$("par-fim").hidden) this.lutar(); return "ficou"; }   // par ou ímpar: não perde a fase por causa do botão voltar
+    if (this.atual === "par") return "ficou";   // par ou ímpar: a luta só começa pelo botão Lutar
     if (this.atual === null || this.atual === "pausa") this.alternarPausa(); else this.sair("inicio");
     return "ficou";
   },
