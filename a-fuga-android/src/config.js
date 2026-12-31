@@ -46,6 +46,8 @@ const PLACAS = {
     lugar: [[166, 40, 130, 52, 0], [171, 40, 130, 52, 0], [164, 40, 129, 52, 0], [102, 70, 103, 49, -0.5], [261, 94, 108, 53, 0], [166, 41, 128, 51, 0]] },
 };
 
+const AVISO_MOTO = 1.6;          // segundos entre o "!" com a buzina e a chegada do motoqueiro
+
 // o que o Caju ganha quando engole cada um
 const PODER_DO = { sapo: "fogo", burocrata: "escudo", cartazista: "turbo", panfleteiro: "turbo", drone: "helice" };
 const NOME_PODER = { fogo: "BOLA DE FOGO!", escudo: "ESCUDO!", turbo: "TURBO!", helice: "PULO NO AR!" };

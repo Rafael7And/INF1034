@@ -511,8 +511,8 @@ const Jogo = {
     }
     for (const m of J.motos) {
       m.t += dt;
-      if (m.estado === "espera" && j.x > m.gatilho) { m.estado = "aviso"; m.t = 0; Som.tocar("buzina"); m.aviso = S.add.text(0, 0, "!", { fontFamily: "Jersey, sans-serif", fontSize: 110, color: "#ff4a3c", stroke: "#fff", strokeThickness: 14 }).setOrigin(0.5).setScale(0.5).setScrollFactor(0).setDepth(51); }
-      if (m.estado === "aviso") { m.aviso.setPosition(this.larg - 46, CHAO - 70 + Math.sin(m.t * 20) * 5).setVisible(m.t % 0.24 < 0.17); if (m.t > 0.85) { m.aviso.destroy(); m.estado = "vem"; m.x = J.cam + this.larg + 120; m.y = CHAO; m.sp = por("o_moto", m.x, m.y, PX * 0.86, 24).setFlipX(true); m.sb = por("sombra", m.x, m.y, 1.2, 9, 0.5, 0.5); } }
+      if (m.estado === "espera" && j.x > m.gatilho) { m.estado = "aviso"; m.t = 0; Som.tocar("buzina"); m.aviso = S.add.text(0, 0, "!", { fontFamily: "Jersey, sans-serif", fontSize: 110, color: "#ff4a3c", stroke: "#fff", strokeThickness: 14 }).setOrigin(0.5).setScale(0.8).setScrollFactor(0).setDepth(51); }
+      if (m.estado === "aviso") { if (m.t > 0.8 && !m.buzinou) { m.buzinou = true; Som.tocar("buzina"); } m.aviso.setPosition(this.larg - 46, CHAO - 130 + Math.sin(m.t * 20) * 5).setVisible(m.t % 0.24 < 0.17); if (m.t > AVISO_MOTO) { m.aviso.destroy(); m.estado = "vem"; m.x = J.cam + this.larg + 120; m.y = CHAO; m.sp = por("o_moto", m.x, m.y, PX * 0.86, 24).setFlipX(true); m.sb = por("sombra", m.x, m.y, 1.2, 9, 0.5, 0.5); } }
       if (m.estado === "vem") {
         m.x -= 560 * Math.sqrt(J.fase.dif) * dt; if (Math.random() < dt * 26) this.poeira(m.x + 60, CHAO, 1, 0xc8c0d0);
         for (const k of [...J.caixas]) if (Math.abs(k.x - m.x) < 70 && k.y > CHAO - 60) this.quebrarCaixa(k);
