@@ -138,8 +138,32 @@ def janelas(a, y0, y1, r, chance, mascara):
     return s
 
 
+def corcovado(fundo):
+    """Levanta o pico do morro (com a textura da própria arte) e apoia o Cristo Redentor no alto"""
+    a = np.array(fundo); antes = a.copy()
+    cristo = Image.open(os.path.join(DEST, "objetos", "cristo.png")).convert("RGBA")
+    for centro in (328, 328 + 3840):                         # o desenho se repete a cada 3840 pontos
+        xs = np.arange(centro - 95, centro + 96); topo = []
+        for x in xs:                                         # onde o mato encontra o céu em cada coluna
+            c = antes[:, x].astype(int)
+            verde = (c[:, 1] > c[:, 2] - 30) & (c[:, 0] < 130) & (c.sum(1) < 390)
+            topo.append(next((y for y in range(80, 145) if verde[y:y + 5].sum() >= 4), 145))
+        liso = nd.gaussian_filter1d(nd.median_filter(np.array(topo, float), 21, mode="nearest"), 3)
+        q = np.abs(xs - centro) / 95; sobe = np.round(32 * (1 - q * q) ** 2).astype(int); base = 141
+        for x, y, h in zip(xs, liso.round().astype(int) - 7, sobe):
+            de = y + (np.arange(y - h, base) - (y - h)) * (base - y) / (base - y + h)
+            novo = antes[de.astype(int), x]; ceu = novo.astype(int).sum(1) > 440; ceu[14:] = False   # não carrega nuvem junto
+            a[y - h:base, x] = np.where(ceu[:, None], antes[y - h:base, x], novo)
+        pe = int(round(liso[95] - sobe[95])) + 3
+        mato = a.copy(); img = Image.fromarray(a); img.paste(cristo, (centro - 23, pe - 53), cristo); a = np.array(img)
+        for x in range(centro - 14, centro + 15):            # o mato do pico cobre o pé da estátua
+            y = pe - 4 + (x * 7 % 3); a[y:pe + 1, x] = mato[y + 2:pe + 3, x]
+    return Image.fromarray(a)
+
+
 def cenarios():
     f = [Image.open(os.path.join(ORIG, "fundos", f"fase {i}.png")).convert("RGB") for i in (1, 2, 3)]
+    f[0] = corcovado(f[0])
     vivo = lambda im: ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.1)).enhance(1.05)
     pedacos(vivo(f[0]), 1)
     pedacos(vivo(f[1]), 2)

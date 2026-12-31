@@ -27,7 +27,7 @@ const Jogo = {
     for (let i = 1; i <= 4; i++) c.load.image("h_soco" + i, `heroi/soco_${i}.png`);
     for (const n of NOMES_CAJU) c.load.image("c_" + n, `caju/${n}.png`);
     for (const n in FOLHAS) c.load.spritesheet("g_" + n, `gente/${n}.png`, { frameWidth: FOLHAS[n][0], frameHeight: FOLHAS[n][1] });
-    for (const n of ["moeda0", "moeda1", "moeda2", "moeda3", "ovo", "ovo_racha", "lingua_ponta", "lingua_meio", "coco", "vaso", "pinha", "pedra", "cristo", "van", "fogo0", "fogo1", "papel0", "papel1", "drone0", "drone1",
+    for (const n of ["moeda0", "moeda1", "moeda2", "moeda3", "ovo", "ovo_racha", "lingua_ponta", "lingua_meio", "coco", "vaso", "pinha", "pedra", "van", "fogo0", "fogo1", "papel0", "papel1", "drone0", "drone1",
       "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "moto", "vida", "laser", "caixa", "esfera"]) c.load.image("o_" + n, `objetos/${n}.png`);
     for (const t of ["rua", "rua_n", "terra", "terra_n"]) for (const n of [2, 3, 4]) c.load.image(`o_buraco_${t}${n}`, `objetos/buraco_${t}${n}.png`);
     c.load.image("frente", "fundos/frente.png");
@@ -38,6 +38,7 @@ const Jogo = {
   texturas(c) {
     const nova = (n, w, h, f) => { if (c.textures.exists(n)) return; const t = c.textures.createCanvas(n, w, h); f(t.getContext()); t.refresh(); };
     nova("ponto", 8, 8, (x) => { x.fillStyle = "#fff"; x.fillRect(0, 0, 8, 8); });
+    nova("pilar", 14, 64, (x) => { for (const [cor, a, l] of [["#1a1022", 0, 14], ["#fff", 2, 10], ["#ddd", 4, 8], ["#a9a9b4", 8, 4]]) { x.fillStyle = cor; x.fillRect(a, 0, l, 64); } });
     nova("sombra", 128, 32, (x) => { x.scale(1, 0.25); const g = x.createRadialGradient(64, 64, 8, 64, 64, 62); g.addColorStop(0, "rgba(14,8,34,.55)"); g.addColorStop(0.6, "rgba(14,8,34,.4)"); g.addColorStop(1, "rgba(14,8,34,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
     nova("brilho", 128, 128, (x) => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
     nova("poeira", 32, 32, (x) => { x.fillStyle = "#fff"; for (const [a, b, r] of [[10, 18, 8], [20, 14, 9], [23, 21, 7], [15, 23, 7]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); } });
@@ -77,7 +78,6 @@ const Jogo = {
       const volta = Math.floor(i / 8), k = i % 8, n = volta % 2 ? 7 - k : k;
       J.fundos.push(S.add.image(i * 960, 0, `f${f}_${n}`).setOrigin(0, 0).setDepth(0).setDisplaySize(961, ALTURA).setFlipX(volta % 2 === 1));
     }
-    if (numero === 0) for (let x = 322; x < mapa.fim; x += 2560) J.enfeites.push(por("o_cristo", x, 101, 0.8, 1));
     for (const b of mapa.buracos) {                          // buracos: junta peças de 2, 3 e 4 quadrados
       let n = Math.round((b.x2 - b.x1) / TAM), x = b.x1; const partes = [];
       while (n > 0) { const p = n > 5 || n === 4 ? 4 : n === 5 ? 3 : Math.max(2, Math.min(n, 4)); partes.push(p); n -= p; }
@@ -131,6 +131,13 @@ const Jogo = {
         const ch = "o_barra_" + (c.letra === "x" ? "pedra" : fase.barra), w = S.textures.get(ch).getSourceImage().width * PX;
         if (l > w) { const n = Math.ceil(l / w); for (let q = 0; q < n; q++) { const s = por(ch, 0, 0, PX, 11, 0, 0.12); s.setDisplaySize(l / n, 34 * PX); b.partes.push([s, (l / n) * q - l / 2]); } }
         else { const s = por(ch, 0, 0, PX, 11, 0, 0.12); if (fase.barra === "madeira" && c.letra !== "x") { const n = Math.max(1, Math.round(l / (42 * PX))); s.setCrop(0, 0, n * 42 + 3, 34).setScale(l / (n * 42), PX); } else s.setDisplaySize(l, 34 * PX); b.partes.push([s, -l / 2]); }
+        if (c.letra === "=") {                               // pés da plataforma, para ela não parecer solta no ar (não tem pé em cima de buraco)
+          const n = l > 230 ? 3 : l < 70 ? 1 : 2, cor = { madeira: 0x9a5c30, concreto: 0x98a0b4, tronco: 0x8a5228, pedra: 0x5c648c }[fase.barra];
+          for (let q = 0; q < n; q++) {
+            const px = n === 1 ? cx : cx - l / 2 + 16 + ((l - 32) / (n - 1)) * q; if (!this.temChao(px - 10, px + 10) || !this.temChao(px, px)) continue;
+            por("pilar", px, CHAO - 4, 1, 5).setDisplaySize(11, CHAO - 4 - b.y - 6).setTint(cor); por("sombra", px, CHAO - 4, 0.3, 4, 0.5, 0.5);
+          }
+        }
         J.barras.push(b);
       }
     }
