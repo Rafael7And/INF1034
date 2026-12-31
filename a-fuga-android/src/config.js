@@ -8,6 +8,7 @@ const CHAO = 528;               // altura do chão (11 linhas x 48)
 const JOGADOR = {
   vel: 290, velMontado: 335, velTurbo: 470,
   pulo: 805, puloMontado: 850, gravidade: 2100,
+  caldo: 8, velCaldo: 1.32,     // caldo de cana: quantos segundos dura e quanto aumenta a velocidade
   vidas: 3, invencivel: 1.6,    // segundos sem levar dano depois de apanhar
   soco: 0.3, alcanceSoco: 46,
   lingua: 0.17, alcanceLingua: 250,   // tempo de ida e distância da linguada
@@ -44,6 +45,8 @@ const PLACAS = {
   cartazista: { cor: "#8a1c14", frases: ["GOLPE\nNÃO!", "SEM\nANISTIA!", "NÃO SÃO APENAS\n20 CENTAVOS!", "VEM PRA\nRUA!"],
     lugar: [[166, 40, 130, 52, 0], [171, 40, 130, 52, 0], [164, 40, 129, 52, 0], [102, 70, 103, 49, -0.5], [261, 94, 108, 53, 0], [166, 41, 128, 51, 0]] },
 };
+
+const AVISO_MOTO = 1.6;          // segundos entre o "!" com a buzina e a chegada do motoqueiro
 
 // o que o Caju ganha quando engole cada um
 const PODER_DO = { sapo: "fogo", burocrata: "escudo", cartazista: "turbo", panfleteiro: "turbo", drone: "helice" };

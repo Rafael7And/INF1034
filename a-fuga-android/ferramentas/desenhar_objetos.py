@@ -89,6 +89,46 @@ def redondo(tipo):
     return img(t)
 
 
+def pastel():
+    """pastel de feira: massa dourada, borda apertada com garfo e bolhas da fritura"""
+    MASSA = [(122, 62, 16), (168, 94, 26), (212, 136, 42), (240, 178, 72), (255, 212, 116), (255, 240, 184)]
+    t = Tela(64, 46)
+    borda = [(5, 9), (18, 5, 1), (46, 4, 1), (59, 8), (60, 24), (59, 38), (46, 42, 1), (18, 42, 1), (5, 39), (4, 24)]
+    t.pintar(t.poli(borda), MASSA, 5)
+    for i in range(9):                                   # risquinhos do garfo na borda
+        x = 9 + i * 5.6
+        t.ponto(x, 6, MASSA[1], 1, 4); t.ponto(x + 1, 6, MASSA[5], 1, 3); t.ponto(x, 37, MASSA[0], 1, 4)
+    for i in range(5):
+        y = 11 + i * 5.5
+        t.ponto(5, y, MASSA[1], 4, 1); t.ponto(55, y, MASSA[0], 4, 1)
+    t.pintar(t.poli([(13, 14), (24, 11), (42, 11), (52, 15), (53, 25), (50, 33), (38, 36), (22, 36), (12, 32), (11, 23)]), MASSA, 13, 0, claro=0.06)
+    for x, y, r in ((20, 19, 3), (32, 15, 2), (43, 20, 3.4), (29, 27, 3), (41, 30, 2), (18, 29, 2)):
+        t.pintar(t.poli(el(x, y, r, r * 0.8)), MASSA[1:] + MASSA[5:], 3, 0, claro=0.2); t.ponto(x - 1, y + r, MASSA[1], 3, 1)
+    return img(t)
+
+
+def caldo():
+    """copo de caldo de cana com canudo, gelo e um pedaço de cana"""
+    SUCO = [(88, 104, 18), (124, 142, 28), (164, 182, 44), (198, 212, 72), (224, 234, 118), (246, 250, 190)]
+    CANA = [(60, 70, 24), (92, 112, 34), (132, 156, 50), (172, 192, 78), (208, 220, 120), (240, 244, 184)]
+    t = Tela(56, 66)
+    t.pintar(t.tubo([(42, 24), (50, 6)], [4, 4]), CANA, 5)    # a cana espetada no copo
+    t.ponto(43, 13, CANA[0], 7, 1); t.ponto(44, 12, CANA[5], 5, 1)
+    t.pintar(t.tubo([(24, 22), (18, 5), (9, 4)], [2.4, 2.4, 2.4]), VERM, 3)
+    for x, y in ((22, 18), (20, 12), (17, 6)):
+        t.ponto(x - 1, y, (255, 244, 236), 4, 2)
+    copo = t.poli([(9, 18, 1), (47, 18, 1), (41, 61, 1), (15, 61, 1)], False)
+    t.pintar(copo, [(96, 124, 140), (134, 164, 176), (172, 200, 208), (204, 226, 230), (228, 242, 244), (250, 255, 255)], 6)
+    t.pintar(t.poli([(12, 24, 1), (44, 24, 1), (39, 58, 1), (17, 58, 1)], False), SUCO, 14, 0, claro=0.05)
+    t.ponto(12, 23, SUCO[5], 32, 2); t.ponto(14, 25, SUCO[4], 28, 1)      # espuma
+    for x, y in ((18, 27), (30, 29), (24, 36)):               # gelo
+        t.ponto(x, y, SUCO[4], 8, 7); t.ponto(x, y, (255, 255, 240), 8, 1); t.ponto(x, y, (255, 255, 240), 1, 7); t.ponto(x + 7, y + 1, SUCO[2], 1, 6)
+    for x, y in ((21, 49), (33, 45), (30, 53), (36, 39)):
+        t.ponto(x, y, SUCO[5], 2, 2)
+    t.ponto(14, 22, (255, 255, 255), 2, 30)                   # brilho do copo
+    return img(t)
+
+
 def cristo():
     """Cristo Redentor visto de longe, no tamanho exato em que aparece no alto do morro"""
     im = Image.new("RGBA", (47, 54)); d = ImageDraw.Draw(im); m = 23
@@ -337,6 +377,7 @@ def principal():
     salvar(guarda_sol(), "objetos", "trampolim.png"); salvar(guarda_sol(True), "objetos", "trampolim_baixo.png")
     for n in ("madeira", "concreto", "tronco", "pedra"):
         salvar(barra(258 if n == "madeira" else 252, n), "objetos", f"barra_{n}.png")
+    salvar(pastel(), "objetos", "pastel.png"); salvar(caldo(), "objetos", "caldo.png")
     salvar(moto(), "objetos", "moto.png")
     salvar(cone(), "objetos", "cone.png"); salvar(placa(), "objetos", "placa.png"); salvar(pa(), "objetos", "pa.png")
 
