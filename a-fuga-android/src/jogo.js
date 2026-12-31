@@ -28,7 +28,7 @@ const Jogo = {
     for (const n of NOMES_CAJU) c.load.image("c_" + n, `caju/${n}.png`);
     for (const n in FOLHAS) c.load.spritesheet("g_" + n, `gente/${n}.png`, { frameWidth: FOLHAS[n][0], frameHeight: FOLHAS[n][1] });
     for (const n of ["moeda0", "moeda1", "moeda2", "moeda3", "ovo", "ovo_racha", "lingua_ponta", "lingua_meio", "coco", "vaso", "pinha", "pedra", "van", "fogo0", "fogo1", "papel0", "papel1", "drone0", "drone1",
-      "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "cone", "placa", "pa", "moto", "vida", "laser", "caixa", "esfera"]) c.load.image("o_" + n, `objetos/${n}.png`);
+      "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "cone", "placa", "pa", "moto", "vida", "pastel", "caldo", "laser", "caixa", "esfera"]) c.load.image("o_" + n, `objetos/${n}.png`);
     for (const t of ["rua", "rua_n", "terra", "terra_n"]) for (const n of [2, 3, 4]) c.load.image(`o_buraco_${t}${n}`, `objetos/buraco_${t}${n}.png`);
     c.load.image("frente", "fundos/frente.png");
     for (let f = 1; f <= 5; f++) for (let i = 0; i < 8; i++) c.load.image(`f${f}_${i}`, `fundos/f${f}_${i}.jpg`);
@@ -60,7 +60,7 @@ const Jogo = {
     };
     const x0 = J.ponto ? J.ponto.x : 110;
     J.j = { x: x0, y: CHAO, l: 30, a: 82, vx: 0, vy: 0, dir: 1, chao: true, chaoTempo: 0.1, baixo: false, vidas: Math.max(JOGADOR.vidas, volta?.vidas || vidas), inv: 0, soco: 0, bateu: new Set(), anim: 0, seguro: x0,
-      montado: !!volta?.montado, lingua: null, cheio: 0, poder: null, fogo: 0, escudo: false, turbo: 0, helice: 0, noAr: 0, municao: volta?.municao || 0, esticar: 0, passoT: 0, empurra: 0 };
+      montado: !!volta?.montado, lingua: null, cheio: 0, poder: null, fogo: 0, escudo: false, turbo: 0, helice: 0, caldo: 0, noAr: 0, municao: volta?.municao || 0, esticar: 0, passoT: 0, empurra: 0 };
     J.cam = limitar(x0 - this.larg * 0.35, 0, mapa.fim - this.larg);
     this.cenario();
     mapa.coisas.forEach((c, i) => this.criar(c, i));
@@ -128,7 +128,7 @@ const Jogo = {
   criar(c, i) {
     const x = c.x + TAM / 2, base = c.y + TAM, { fase } = J, atras = J.ponto && c.x < J.ponto.x - 40;
     switch (c.letra) {
-      case "B": case "V": case "L": { if (J.pegas.has("k" + i)) break; const k = { i, x, y: base, l: TAM, a: TAM, tem: c.letra, bal: 0 }; k.sp = por("o_caixa", x, base, 48 / 87, 12); J.caixas.push(k); break; }
+      case "B": case "V": case "A": case "G": case "L": { if (J.pegas.has("k" + i)) break; const k = { i, x, y: base, l: TAM, a: TAM, tem: c.letra, bal: 0 }; k.sp = por("o_caixa", x, base, 48 / 87, 12); J.caixas.push(k); break; }
       case "C": J.totalMoedas++; if (!J.pegas.has("m" + i)) J.moedas.push({ i, x, y: c.y + 24, sp: por("o_moeda0", x, c.y + 24, 0.8, 14, 0.5, 0.5) }); break;
       case "D": if (!atras) J.ovos.push({ x, y: base, l: 46, a: 58, racha: 0, sp: por("o_ovo", x, base, PX, 13), sb: por("sombra", x, base, 0.45, 9, 0.5, 0.5) }); break;
       case "K": { const b = { x, y: base, ok: J.ponto && x <= J.ponto.x + 1, t: 0 }; b.sp = por(b.ok ? "o_bandeira_ok0" : "o_bandeira", x, base, PX, 11, 0.12, 1); J.bandeiras.push(b); break; }
@@ -234,12 +234,12 @@ const Jogo = {
   // ===================== JOGADOR =====================
   passoJogador(dt) {
     const j = J.j, C = Controles, s = C.seguro, livre = !J.fim;
-    for (const k of ["inv", "soco", "cheio", "turbo", "helice", "empurra"]) j[k] = Math.max(0, j[k] - dt);
+    for (const k of ["inv", "soco", "cheio", "turbo", "helice", "caldo", "empurra"]) j[k] = Math.max(0, j[k] - dt);
     if (j.poder === "turbo" && !j.turbo) j.poder = null; if (j.poder === "helice" && !j.helice) j.poder = null;
     const anda = livre && !j.empurra ? (s.dir ? 1 : 0) - (s.esq ? 1 : 0) : 0;
     j.baixo = livre && s.baixo && j.chao;
     j.a = j.montado ? (j.baixo ? 74 : 108) : j.baixo ? 48 : 82; j.l = j.montado ? 46 : 30;
-    const vel = j.turbo ? JOGADOR.velTurbo : j.montado ? JOGADOR.velMontado : JOGADOR.vel;
+    const vel = j.turbo ? JOGADOR.velTurbo : (j.montado ? JOGADOR.velMontado : JOGADOR.vel) * (j.caldo ? JOGADOR.velCaldo : 1);
     const alvo = j.baixo ? 0 : anda * vel;
     if (!j.empurra) j.vx += limitar(alvo - j.vx, -(j.chao ? 2600 : 1900) * dt, (j.chao ? 2600 : 1900) * dt);
     if (anda && !(j.lingua) && !j.soco) j.dir = anda;
@@ -265,7 +265,8 @@ const Jogo = {
     if (j.y > ALTURA + 130) this.caiuNoBuraco();
     if (!J) return;
     // passos
-    if (j.chao && Math.abs(j.vx) > 40) { j.anim += Math.abs(j.vx) * dt; j.passoT -= Math.abs(j.vx) * dt; if (j.passoT < 0) { j.passoT = j.montado ? 85 : 100; this.poeira(j.x - j.dir * 14, j.y, j.turbo ? 3 : 1); } } else if (j.chao) j.anim = 0;
+    if (j.chao && Math.abs(j.vx) > 40) { j.anim += Math.abs(j.vx) * dt; j.passoT -= Math.abs(j.vx) * dt; if (j.passoT < 0) { j.passoT = j.montado ? 85 : 100; this.poeira(j.x - j.dir * 14, j.y, j.turbo || j.caldo ? 3 : 1); } } else if (j.chao) j.anim = 0;
+    if (j.caldo && !j.turbo && Math.abs(j.vx) > 200 && Math.random() < dt * 26) this.voar(j.sp.texture.key, j.x, j.y, { esc: PX, t: 0.18, cor: 0xb8e04a, prof: 28, origem: j.sp });
     if (j.turbo && Math.random() < dt * 40) this.voar(j.sp.texture.key, j.x, j.y, { esc: PX, t: 0.22, cor: 0xff9a3c, prof: 28, origem: j.sp });
     if (livre) {
       if (C.usar("ataque")) { if (j.montado) { if (!j.lingua) { for (const k of [...J.caixas]) if ((k.x - j.x) * j.dir > 0 && Math.abs(k.x - j.x) < 100 && k.y > j.y - j.a + 10 && k.y - k.a < j.y - 4) this.quebrarCaixa(k); j.lingua = { t: 0, vai: true, comp: 0, preso: null }; Som.tocar("lingua"); } } else if (!j.soco) { j.soco = JOGADOR.soco; j.bateu.clear(); Som.tocar("soco"); if (j.chao) j.vx += j.dir * 60; } }
@@ -448,7 +449,7 @@ const Jogo = {
     if (k.fora) return; k.fora = true; J.pegas.add("k" + k.i); J.caixas = J.caixas.filter((o) => o !== k); k.sp.destroy(); Som.tocar("caixa"); this.tremer(2);
     for (let i = 0; i < 9; i++) this.voar("ponto", k.x + sorteio(-18, 18), k.y - sorteio(6, 42), { esc: sorteio(1, 2.6), vx: sorteio(-230, 230), vy: sorteio(-420, -80), g: 1300, giro: sorteio(-12, 12), t: 0.7, cor: [0xb06a34, 0x8a4c24, 0xd89a58][i % 3] });
     this.poeira(k.x, k.y - 10, 3);
-    if (k.tem === "B") { if (Math.random() < 0.35) this.moedinhas(k.x, k.y - 20, 1); } else { const i = { tipo: k.tem === "V" ? "vida" : "laser", x: k.x, y: k.y - 10, l: 34, a: 34, vx: 0, vy: -380, t: 0 }; i.sp = por("o_" + i.tipo, i.x, i.y, 0.52, 15); J.itens.push(i); }
+    if (k.tem === "B") { if (Math.random() < 0.35) this.moedinhas(k.x, k.y - 20, 1); } else { const i = { tipo: { V: "vida", A: "pastel", G: "caldo", L: "laser" }[k.tem], x: k.x, y: k.y - 10, l: 34, a: 34, vx: 0, vy: -380, t: 0 }; i.sp = por("o_" + i.tipo, i.x, i.y, { pastel: 0.78, caldo: 0.72 }[i.tipo] || 0.52, 15); J.itens.push(i); }
   },
   puxar(o, alto, dt) {                                       // faz a moeda ou o item voar até o jogador
     const j = J.j; o.puxa = (o.puxa || 0) + dt;
@@ -479,6 +480,8 @@ const Jogo = {
       if (i.t > 0.3 && bate(eu, caixaDe(i))) {
         i.fora = true; i.sp.destroy(); Som.tocar("item"); this.impacto(i.x, i.y - 18, 0xffffff, 0.5);
         if (i.tipo === "laser") { j.municao += JOGADOR.tirosLaser; J.pontos += PONTOS.laser; this.texto(j.x, j.y - 130, "LASER!", "#7fe8ff", 26); }
+        else if (i.tipo === "caldo") { j.caldo = JOGADOR.caldo; this.texto(j.x, j.y - 130, "CALDO DE CANA!", "#d8f06a", 26); }
+        else if (i.tipo === "pastel") { const g = Math.min(2, 5 - j.vidas); if (g > 0) j.vidas += g; else J.pontos += 50; this.texto(j.x, j.y - 130, g > 0 ? `PASTEL! +${g} VIDA${g > 1 ? "S" : ""}` : "PASTEL! +50", "#ffd27a", 26); }
         else if (j.vidas < 5) { j.vidas++; this.texto(j.x, j.y - 130, "+1 VIDA!", "#ff8a9a", 26); } else J.pontos += 50;
         Telas.placar();
       } else if (i.y > 800) { i.fora = true; i.sp.destroy(); }

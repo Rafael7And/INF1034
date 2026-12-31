@@ -8,6 +8,7 @@ const CHAO = 528;               // altura do chão (11 linhas x 48)
 const JOGADOR = {
   vel: 290, velMontado: 335, velTurbo: 470,
   pulo: 805, puloMontado: 850, gravidade: 2100,
+  caldo: 8, velCaldo: 1.32,     // caldo de cana: quantos segundos dura e quanto aumenta a velocidade
   vidas: 3, invencivel: 1.6,    // segundos sem levar dano depois de apanhar
   soco: 0.3, alcanceSoco: 46,
   lingua: 0.17, alcanceLingua: 250,   // tempo de ida e distância da linguada
