@@ -3,6 +3,7 @@ Rode com:  python ferramentas/desenhar_objetos.py"""
 import math
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage as nd
 from desenhar_caju import (Tela, salvar, CONTORNO, CRISTA, OSSO, OURO, SELA, BOCA, CORPO, SAPATO)
 
 LINGUA = [(120, 14, 52), (164, 26, 72), (206, 46, 92), (238, 78, 116), (255, 128, 152), (255, 196, 206)]
@@ -243,7 +244,46 @@ def drone(q):
     return img(t)
 
 
+def buraco(casas, tipo, noite):
+    """buraco no chão; casas = largura em quadrados do mapa (cada um tem 48 unidades = 67 pixels)"""
+    L, A = casas * 67 + 40, 150
+    t = Tela(L, A)
+    r = np.random.default_rng(casas * 7 + len(tipo))
+    esq = [(8 + r.integers(-4, 7), y) for y in range(14, A + 20, 15)]
+    dire = [(L - 9 - r.integers(-4, 7), y) for y in range(14, A + 20, 15)]
+    topo = [(x, 11 + r.integers(-3, 4)) for x in range(16, L - 12, 14)]
+    m = t.poli(topo + dire + esq[::-1], False)
+    beira = PEDRA if tipo == "rua" else MADEIRA
+    t.pintar(m, beira, 9, 3)
+    d = nd.distance_transform_edt(np.pad(m, ((0, 40), (0, 0)), mode="edge"))[:A]
+    fundo = (d > 12) & (np.arange(A)[:, None] > 24 + (r.integers(-2, 3, L // 9 + 1).repeat(9)[:L]))
+    y = np.arange(A)[:, None]
+    camadas = [(38, 32, 52), (28, 24, 42), (20, 17, 32), (13, 11, 22), (8, 7, 14)]
+    for i, c in enumerate(camadas):
+        t.img[fundo & (y + (np.arange(L)[None] // 7 % 3) * 2 > 24 + i * 20)] = c + (255,)
+    for _ in range(casas * 16):                              # pedrinhas na parede do buraco
+        x, yy = r.integers(14, L - 14), r.integers(30, A - 12)
+        if fundo[yy, x]:
+            t.ponto(x, yy, camadas[max(0, min(3, (yy - 24) // 20 - 1))], 4, 2)
+    if tipo == "rua":                                       # faixa de obra nas pontas
+        for x in (2, L - 28):
+            t.pintar(t.poli([(x + 3, 2), (x + 23, 2), (x + 23, 12), (x + 3, 12)], False), OURO, 5)
+            for k in (0, 8, 16):
+                t.pintar(t.poli([(x + 4 + k, 12), (x + 9 + k, 2), (x + 13 + k, 2), (x + 8 + k, 12)], False), SAPATO, 6, 0, dentro=t.poli([(x + 4, 3), (x + 22, 3), (x + 22, 11), (x + 4, 11)], False))
+    else:
+        for x in range(4, L - 6, 5):
+            h = 3 + (x * 7) % 6
+            t.ponto(x, 11 - h // 2, VERDE[2 + (x // 5) % 3], 4, h)
+    if noite:
+        a = t.img.astype(float); a[..., :3] = a[..., :3] * [.42, .46, .8]; t.img = a.astype(np.uint8)
+    return img(t)
+
+
 def principal():
+    for tipo, noites in (("rua", (0, 1)), ("terra", (0, 1))):
+        for n in noites:
+            for c in (2, 3, 4):
+                salvar(buraco(c, tipo, n), "objetos", f"buraco_{tipo}{'_n' if n else ''}{c}.png")
     for i, l in enumerate((15, 10, 3.5, 10)):
         salvar(moeda(l), "objetos", f"moeda{i}.png")
     salvar(ovo(), "objetos", "ovo.png"); salvar(ovo(True), "objetos", "ovo_racha.png")

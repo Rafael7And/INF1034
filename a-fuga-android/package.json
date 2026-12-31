@@ -1,0 +1,10 @@
+{
+  "name": "a-fuga",
+  "version": "3.0.0",
+  "private": true,
+  "description": "A FUGA, jogo de plataforma em pixel art",
+  "scripts": {
+    "build": "node ferramentas/montar.js",
+    "test": "node testes/alcance.js"
+  }
+}

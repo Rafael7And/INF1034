@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A FUGA</title>
+<meta name="claude:search" content="A FUGA, jogo de plataforma em pixel art com 5 fases. O jogador corre, pula, soca e monta no dinossauro Caju, que engole inimigos com a língua. Tem chefes, moedas, loja de cores e botões de toque. Side-scrolling platformer game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a1a">
+<link rel="stylesheet" href="src/estilo.css">
+</head>
+<body class="no-menu">
+<div id="tela"></div>
+
+<div id="placar" hidden>
+  <div class="lado"><div id="vidas" role="img"></div>
+    <div class="conta"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="moedas">0</b><span id="arma" hidden><img src="arte/objetos/laser.png" alt="Laser"><b id="municao">0</b></span></div></div>
+  <div id="chefe" hidden><strong id="nome-chefe"></strong><div class="tubo"><i id="vida-chefe"></i></div></div>
+  <div class="lado direita"><span class="pts"><b id="pontos">0</b> pontos</span><button id="botao-pausa" aria-label="Pausar"><i></i><i></i></button></div>
+</div>
+<div id="dica" role="status" hidden></div>
+
+<div id="toque" hidden>
+  <div class="mao esq"><span data-acao="esq" role="button" aria-label="Esquerda"></span><span data-acao="baixo" role="button" aria-label="Agachar"></span><span data-acao="dir" role="button" aria-label="Direita"></span></div>
+  <div class="mao dir"><span data-acao="poder" data-icone="fogo" role="button" aria-label="Poder" hidden><b></b></span><span data-acao="ataque" data-icone="soco" role="button" aria-label="Soco"></span><span data-acao="pulo" role="button" aria-label="Pular"></span></div>
+</div>
+
+<section class="tela" id="tela-carga"><h1 class="logo">A FUGA</h1><div class="tubo"><i id="barra-carga"></i></div><p id="aviso-carga">Carregando…</p></section>
+
+<section class="tela" id="tela-inicio" hidden>
+  <img class="capa" src="arte/caju/m_boca.png" alt="O herói montado no dinossauro Caju">
+  <div class="menu"><h1 class="logo">A FUGA</h1>
+    <button class="forte" id="botao-jogar">Jogar</button>
+    <button data-vai="fases">Escolher fase</button>
+    <button data-vai="loja">Loja do Caju</button>
+    <div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button></div>
+  </div>
+</section>
+
+<section class="tela" id="tela-fases" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Escolha a fase</h2></header><div id="lista-fases"></div></section>
+
+<section class="tela" id="tela-loja" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Loja do Caju</h2><span class="cofre"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="cofre">0</b></span></header><p>Junte moedas nas fases e troque a cor do Caju.</p><div id="lista-cores"></div></section>
+
+<section class="tela escura" id="tela-pausa" hidden><div class="menu"><h2>Pausa</h2><button class="forte" id="botao-continuar">Continuar</button><button id="botao-recomecar">Recomeçar a fase</button><button data-vai="inicio">Sair para o menu</button><div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button></div></div></section>
+
+<section class="tela escura" id="tela-preso" hidden><div class="menu"><h2 class="ruim">FOI PRESO!</h2><p id="texto-preso"></p><button class="forte" id="botao-tentar">Fugir de novo</button><button data-vai="inicio">Sair para o menu</button></div></section>
+
+<section class="tela escura" id="tela-vitoria" hidden><div class="menu larga"><h2 id="titulo-vitoria" class="bom"></h2><div id="estrelas-vitoria" class="estrelas grande"></div><ul id="dados-vitoria"></ul><p id="pontos-vitoria"></p><div class="linha"><button id="botao-de-novo">Jogar de novo</button><button data-vai="fases">Fases</button><button class="forte" id="botao-proxima">Próxima fase</button></div></div></section>
+
+<div id="vire"><p>Vire o celular de lado para jogar</p></div>
+
+<script src="lib/phaser.min.js"></script>
+<script src="src/config.js"></script>
+<script src="src/fases.js"></script>
+<script src="src/salvar.js"></script>
+<script src="src/loja.js"></script>
+<script src="src/som.js"></script>
+<script src="src/controles.js"></script>
+<script src="src/jogo.js"></script>
+<script src="src/telas.js"></script>
+</body>
+</html>

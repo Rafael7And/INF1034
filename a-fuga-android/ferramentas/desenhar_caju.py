@@ -12,12 +12,13 @@ Z = 6
 LARG, ALT = 236, 190                 # tamanho do quadro
 CX, PE = 100, 184                    # ponto do chão, embaixo do corpo
 CONTORNO = (14, 12, 18)
+# cores do Brasil, ideia do Rafael: corpo verde, barriga amarela, chifre e crista azuis
 
 # rampas de cor: do mais escuro ao mais claro
-CORPO = [(6, 48, 62), (8, 78, 86), (14, 112, 112), (28, 152, 140), (62, 192, 166), (150, 232, 196)]
-FUNDO = [(4, 34, 48), (6, 52, 64), (8, 76, 84), (14, 100, 104), (24, 124, 122), (40, 146, 138)]
-BARRIGA = [(140, 78, 44), (184, 116, 62), (222, 162, 92), (246, 204, 132), (255, 228, 168), (255, 244, 210)]
-CRISTA = [(112, 26, 16), (164, 44, 18), (212, 74, 22), (244, 112, 32), (255, 156, 60), (255, 204, 120)]
+CORPO = [(5, 58, 42), (7, 88, 58), (12, 124, 70), (20, 160, 78), (70, 196, 94), (164, 238, 140)]
+FUNDO = [(3, 42, 32), (5, 64, 46), (8, 90, 56), (12, 116, 64), (20, 138, 72), (36, 156, 80)]
+BARRIGA = [(160, 90, 8), (204, 130, 12), (240, 174, 20), (255, 208, 40), (255, 230, 92), (255, 246, 176)]
+CRISTA = [(14, 31, 102), (22, 52, 146), (32, 80, 196), (52, 120, 236), (106, 168, 255), (188, 220, 255)]
 SELA = [(48, 22, 14), (78, 38, 22), (112, 58, 32), (146, 82, 46), (180, 112, 66), (214, 154, 100)]
 OSSO = [(120, 88, 64), (166, 132, 98), (206, 178, 140), (236, 216, 182), (250, 240, 216), (255, 252, 240)]
 OURO = [(110, 58, 10), (160, 92, 14), (208, 136, 24), (244, 184, 44), (255, 218, 96), (255, 244, 176)]
@@ -141,7 +142,7 @@ def caju(a=(0, 0), b=(0, 0), sobe=0, rabo=0, boca=False, cheio=False, baixo=0, a
             corpo |= t.poli(C([(112, 34), (130, 24), (164, 26), (180, 38), (176, 56), (152, 66), (124, 60)]))
     t.pintar(corpo | cauda, CORPO, 17)
     # barriga com placas
-    bar = t.tubo(P([(104, 113), (119, 94)]) + C([(125, 70), (128, 50)]), [13, 12, 8, 5])
+    bar = t.tubo(P([(104, 113), (119, 94)]) + C([(125, 70), (128, 50)]), [18, 17, 12, 8])
     dentro = nd.binary_erosion(corpo, iterations=1)
     t.pintar(bar, BARRIGA, 12, 0, dentro=dentro, claro=0.06)
     borda = (bar & dentro) & ~nd.binary_erosion(bar & dentro)
@@ -160,7 +161,7 @@ def caju(a=(0, 0), b=(0, 0), sobe=0, rabo=0, boca=False, cheio=False, baixo=0, a
     for x, y, g in ((106, 58, 3), (110, 44, 3), (104, 70, 2), (112, 32, 2)):
         t.pintar(t.poli(C([(x - g, y), (x, y - g * .8), (x + g, y), (x, y + g * .8)])), CORPO[:1] * 2 + CORPO[1:2] * 3 + CORPO[2:3], 3, 0)
     # chifre
-    t.pintar(t.poli(C([(164, 12), (170, -2), (176, -12, 1), (180, 2), (180, 15)])), OSSO, 6)
+    t.pintar(t.poli(C([(164, 12), (170, -2), (176, -12, 1), (180, 2), (180, 15)])), CRISTA, 6)
     # boca, dentes, narina
     c = lambda x, y: C([(x, y)])[0][:2]
     if boca:
@@ -220,8 +221,11 @@ for i in range(8):
     dob = lambda v: 8 + 42 * max(0, v)
     s, c = math.sin(f), math.cos(f)
     QUADROS[f"andar{i}"] = dict(a=(-30 * s, -30 * s - dob(-c)), b=(30 * s, 30 * s - dob(c)), sobe=-round(3 * abs(s)) + 1, rabo=round(4 * s))
+    QUADROS[f"andarb{i}"] = dict(QUADROS[f"andar{i}"], boca=True)      # andando com a boca aberta
+    QUADROS[f"andarc{i}"] = dict(QUADROS[f"andar{i}"], cheio=True)     # andando com a boca cheia
 
 if __name__ == "__main__":
     for nome, q in QUADROS.items():
-        salvar(caju(**q), "caju", nome + ".png")
+        if "andarb" not in nome and "andarc" not in nome:
+            salvar(caju(**q), "caju", nome + ".png")
         salvar(caju(**q, heroi=True), "caju", "m_" + nome + ".png")
