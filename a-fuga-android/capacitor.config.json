@@ -1,0 +1,7 @@
+{
+  "appId": "com.rafael7and.afuga",
+  "appName": "A FUGA",
+  "webDir": "dist",
+  "backgroundColor": "#0d0a1a",
+  "plugins": { "SystemBars": { "hidden": true } }
+}

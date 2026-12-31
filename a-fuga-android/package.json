@@ -5,6 +5,14 @@
   "description": "A FUGA, jogo de plataforma em pixel art",
   "scripts": {
     "build": "node ferramentas/montar.js",
-    "test": "node testes/alcance.js"
+    "test": "node testes/alcance.js",
+    "android": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
   }
 }

@@ -103,6 +103,14 @@ const Telas = {
     if (!Jogo.jogando || J?.fim || (this.atual && this.atual !== "pausa")) return;
     this.pausado = !this.pausado; this.abrir(this.pausado ? "pausa" : null); Som.pausar(this.pausado); if (!this.pausado) this.placar();
   },
+  // Botão voltar do Android. Devolve "sair" quando é para fechar o aplicativo.
+  voltar() {
+    if (this.atual === "inicio" || this.atual === "carga" || !window.pronto) return "sair";
+    if (this.atual === "loja" && this.compra) { this.loja(); return "ficou"; }   // só fecha a janela de confirmar a compra
+    if (this.atual === "par") return "ficou";   // par ou ímpar: a luta só começa pelo botão Lutar
+    if (this.atual === null || this.atual === "pausa") this.alternarPausa(); else this.sair("inicio");
+    return "ficou";
+  },
   sair(para) { this.pausado = false; Som.pausar(false); Jogo.jogando = false; Jogo.limpar(); Som.musica(null); this.abrir(para); },
 
   fases() {
