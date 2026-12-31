@@ -95,6 +95,28 @@ def sombrinha():
     return img(t)
 
 
+def mao(n):                                             # mão do par ou ímpar, com n dedos levantados
+    P = [(122, 66, 44), (164, 98, 66), (206, 138, 96), (234, 174, 128), (250, 206, 164), (255, 232, 204)]
+    t = Tela(76, 96); X = [(24, 20), (36, 12), (48, 15), (59, 26)]
+    t.pintar(t.poli([(26, 76), (58, 76), (60, 95, 1), (24, 95, 1)], False), AZUL, 12)
+    if n == 5: t.pintar(t.tubo([(26, 66), (14, 54), (8, 42)], [8, 7, 5.5]), P, 7)
+    t.pintar(t.poli([(18, 46), (30, 40), (56, 40), (66, 48), (65, 66), (57, 80), (27, 80), (18, 66)]), P, 20)
+    for i, (x, y) in enumerate(X):
+        if i < min(n, 4): t.pintar(t.tubo([(x, 50), (x, y)], [6.4, 5.4]), P, 6)
+        else: t.pintar(t.poli(el(x, 48, 7, 8)), P, 7)
+    if n < 5: t.pintar(t.tubo([(22, 66), (36, 62), (48, 60)], [7, 7, 5.5]), P, 7)
+    return img(t)
+
+
+def pista():                                            # tabuinha com uma mão riscada; o número o jogo escreve por cima
+    t = Tela(68, 74); G = (222, 206, 170)
+    t.pintar(t.tubo([(34, 30), (34, 73)], [4, 4]), MADEIRA, 5)
+    t.pintar(t.poli([(4, 8), (62, 4), (64, 40), (6, 43)]), MADEIRA, 7, 3)
+    for y in (17, 30): t.pintar(t.tubo([(6, y + 1), (62, y - 2)], [.7, .7]), [(92, 50, 24)] * 6, 1, 0)
+    for a in ([(12, 25), (13, 35), (24, 35), (26, 25)], [(12, 26), (11, 16)], [(16, 25), (16, 12)], [(21, 25), (22, 13)], [(26, 26), (28, 17)]): t.pintar(t.tubo(a, [1.1] * len(a)), [G] * 6, 1, 0)
+    return img(t)
+
+
 def toca(aberta):
     t = Tela(170, 60); T = BARRO[:3] + MADEIRA[3:4] + BARRO[3:5]
     if aberta:
@@ -373,11 +395,12 @@ PONTOS = [(432, 100), (400, 82), (352, 84), (376, 128), (262, 124), (214, 150), 
 
 
 def principal():
+    for n in range(6): salvar(mao(n), f"objetos/mao{n}.png")
     for q in range(6): salvar(cachorro(q), "objetos", f"caramelo{q}.png")
     salvar(cachorro(), "objetos", "caramelo.png"); salvar(osso(), "objetos", "osso.png")
     for q in (0, 1): salvar(cachorro(cava=q), "objetos", f"caramelo_cava{q}.png"); salvar(toca(q), "objetos", f"toca{q}.png")
     salvar(bueiro(), "objetos", "bueiro.png"); salvar(barco(VERM), "objetos", "barco.png"); salvar(barco(AZUL), "objetos", "barco_b.png")
-    for n in ("tronco_rio", "pedra_rio", "rampa", "cais", "bonde", "bola", "bondinho", "escada", "chinelo", "brigadeiro", "sombrinha"): salvar(globals()[n](), "objetos", n + ".png")
+    for n in ("tronco_rio", "pedra_rio", "rampa", "cais", "bonde", "bola", "bondinho", "escada", "chinelo", "brigadeiro", "sombrinha", "pista"): salvar(globals()[n](), "objetos", n + ".png")
     salvar(bondinho(True), "objetos", "bondinho_g.png")
     for n, f, m in (("rato", rato, 4), ("barata", barata, 4), ("jacare", jacare, 3)):
         for q in range(m): salvar(f(q), "gente", f"{n}{q}.png")
