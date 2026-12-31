@@ -31,6 +31,14 @@ const TIPOS = {
   patriota:    { folha: "patriota",    l: 46, a: 110, vida: 1, vel: 200, falas: [] },
 };
 
+// o que vai escrito nas plaquinhas (o \n pula de linha) e onde fica a placa em cada quadro da folha: x, y, largura, altura, inclinação
+const PLACAS = {
+  patriota: { cor: "#0c6b34", frases: ["TÔ\nCONTIGO!", "VAI,\nCAJU!", "MUDEI\nDE LADO!", "FOGE,\nCHEFE!", "CORRE!"],
+    lugar: [[245, 53, 90, 57, 0.14], [250, 55, 90, 56, 0.14], [245, 54, 91, 56, 0.14], [205, 37, 82, 47, -0.31], [311, 120, 77, 56, 0.14], [249, 51, 92, 58, 0.15]] },
+  cartazista: { cor: "#8a1c14", frases: ["VEM PRA\nRUA!", "FORA\nDAQUI!", "ACORDA!", "CHEGA!"],
+    lugar: [[166, 40, 130, 52, 0], [171, 40, 130, 52, 0], [164, 40, 129, 52, 0], [102, 70, 103, 49, -0.5], [261, 94, 108, 53, 0], [166, 41, 128, 51, 0]] },
+};
+
 // o que o Caju ganha quando engole cada um
 const PODER_DO = { sapo: "fogo", burocrata: "escudo", cartazista: "turbo", panfleteiro: "turbo", drone: "helice" };
 const NOME_PODER = { fogo: "BOLA DE FOGO!", escudo: "ESCUDO!", turbo: "TURBO!", helice: "PULO NO AR!" };

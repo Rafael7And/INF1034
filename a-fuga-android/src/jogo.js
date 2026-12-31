@@ -163,6 +163,7 @@ const Jogo = {
     const T = TIPOS[tipo], e = { tipo, x, y, y0: y, x0: x, l: T.l, a: T.a, vx: 0, vy: 0, dir: -1, vida: T.vida, estado: "anda", t: sorteio(0, 1), anim: sorteio(0, 4), pisca: 0, esticar: 0, giro: 0, ...extra };
     e.sp = tipo === "drone" ? por("o_drone0", x, y, PX * 1.05, 20, 0.5, 0.75) : S.add.image(x, y, "g_" + T.folha, 0).setScale(PG).setOrigin(0.5, 1).setDepth(20);
     e.sombra = por("sombra", x, y, 0.6, 9, 0.5, 0.5);
+    const P = PLACAS[tipo]; if (P) e.escrita = S.add.text(x, y, P.frases[J.nPlaca = ((J.nPlaca || 0) + 1) % P.frases.length], { fontFamily: "Jersey, sans-serif", fontSize: 44, color: P.cor, align: "center", lineSpacing: -9 }).setOrigin(0.5).setDepth(20).setScale(0);
     J.inimigos.push(e); return e;
   },
 
@@ -437,7 +438,7 @@ const Jogo = {
     J.pontos += PONTOS.patriota; this.texto(e.x, e.y - e.a - 10, "MUDOU DE LADO!", "#8dff8a", 22); this.impacto(e.x, e.y - 50, 0x9dff9a, 1.1); Som.tocar("item");
     this.inimigo("patriota", e.x, e.y, false, { dir: e.x > J.j.x ? 1 : -1 }); this.tirarInimigo(e);
   },
-  tirarInimigo(e) { e.morto = true; e.sp.destroy(); e.sombra?.destroy(); e.balao?.c.destroy(); e.balao = null; J.inimigos = J.inimigos.filter((i) => i !== e); },
+  tirarInimigo(e) { e.morto = true; e.sp.destroy(); e.escrita?.destroy(); e.sombra?.destroy(); e.balao?.c.destroy(); e.balao = null; J.inimigos = J.inimigos.filter((i) => i !== e); },
 
   // ===================== CAIXAS, MOEDAS, ITENS, COISAS QUE CAEM, MOTOS =====================
   quebrarCaixa(k) {
@@ -655,7 +656,7 @@ const Jogo = {
     const todos = J.chefe ? [...J.inimigos, J.chefe] : J.inimigos, t = J.t;
     for (const e of todos) {
       const sp = e.sp, chefe = e === J.chefe, perto = Math.abs(e.x - J.cam - this.larg / 2) < this.larg / 2 + 260;
-      sp.setVisible(perto); if (e.sombra) e.sombra.setVisible(perto); if (!perto && !e.balao) continue;
+      sp.setVisible(perto); if (e.escrita) e.escrita.setVisible(perto); if (e.sombra) e.sombra.setVisible(perto); if (!perto && !e.balao) continue;
       if (chefe) e.pisca = Math.max(0, (e.pisca || 0) - dt);
       let ex = 1, ey = 1, rot = 0, oy = 0; const est = e.esticar * 0.15;
       if (e.tipo === "drone") {
@@ -675,6 +676,11 @@ const Jogo = {
       const troca = e.estado === "voa" || e.preso ? e.a * 0.45 : -2;
       sp.setPosition(e.x + (e.estado === "prepara" ? e.trem || 0 : 0), e.y + oy - (e.tipo === "drone" ? 0 : troca)).setRotation(rot);
       if (e.pisca > 0) { sp.setTintFill ? sp.setTintFill(0xffffff) : sp.setTint(0xffffff); } else if (chefe && e.vida <= e.vidaMax / 2 && Math.sin(t * 10) > 0.3) sp.setTint(0xffa8a0); else sp.clearTint();
+      if (e.escrita) {                                     // a frase acompanha a plaquinha e nunca fica ao contrário
+        const [cx, cy, pl, pa, inc] = PLACAS[e.tipo].lugar[+sp.frame.name] || PLACAS[e.tipo].lugar[0], v = sp.flipX ? -1 : 1, w = e.escrita;
+        const dx = (cx - sp.width / 2) * v * sp.scaleX, dy = (cy - sp.height * sp.originY) * sp.scaleY, c = Math.cos(sp.rotation), s = Math.sin(sp.rotation);
+        w.setPosition(sp.x + dx * c - dy * s, sp.y + dx * s + dy * c).setRotation(sp.rotation + inc * v).setScale(Math.min((pl - 10) / w.width, (pa + 4) / w.height, 1) * PG);
+      }
       if (chefe && e.estado === "cai") sp.setAlpha(Math.floor(t * 20) % 2 ? 0.4 : 1);
       if (e.sombra) { if (e.preso || e.estado === "voa") e.sombra.setVisible(false); else this.sombraDe(e.sombra, chefe ? { x: e.x, y: Math.min(CHAO, e.y) } : e.tipo === "drone" ? { x: e.x, y: e.y } : e, chefe ? 1.5 : 0.72); }
       if (e.balao) { e.balao.t -= dt; const w = e.balao.w / 2 + 8; e.balao.c.setPosition(limitar(e.x, J.cam + w, J.cam + this.larg - w), Math.max(40, e.y - e.a - 34 + Math.sin(t * 5) * 2)).setScale(Math.min(1, (1.5 - e.balao.t) * 9 + 0.3)); if (e.balao.t <= 0) { e.balao.c.destroy(); e.balao = null; } }
