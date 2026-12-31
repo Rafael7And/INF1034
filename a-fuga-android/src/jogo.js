@@ -545,8 +545,8 @@ const Jogo = {
     const j = J.j, D = J.fase.chefe;
     if (!J.chefe && !J.van && !J.venceu && j.x > J.mapa.arena + 90) {
       J.arenaX = Math.max(J.mapa.arena, J.mapa.fim - this.larg - 60);
-      const c = J.chefe = { ...D, x: J.mapa.fim - 150, y: -40, vx: 0, vy: 0, dir: -1, vidaMax: D.vida, estado: "entra", t: 0, qual: 0, inv: 0, esticar: 0, anim: 0, chao: false };
-      c.sp = S.add.image(c.x, c.y, "g_" + D.folha, 0).setOrigin(0.5, 1).setDepth(22); c.esc = D.altura / { sapo_toga: 100, panfleteiro: 112 }[D.folha] * PG || PG; c.sombra = por("sombra", 0, 0, 1.5, 9, 0.5, 0.5);
+      const c = J.chefe = { ...D, x: J.mapa.fim - 150, y: -40, vx: 0, vy: 0, dir: -1, estado: "entra", t: 0, qual: 0, inv: 0, esticar: 0, anim: 0, chao: false };
+      c.vida = c.vidaMax = Math.max(4, Math.round(D.vida * (1 - CHEFE.ajuda * Math.min(3, J.prisoes)))); c.sp = S.add.image(c.x, c.y, "g_" + D.folha, 0).setOrigin(0.5, 1).setDepth(22); c.esc = D.altura / { sapo_toga: 100, panfleteiro: 112 }[D.folha] * PG || PG; c.sombra = por("sombra", 0, 0, 1.5, 9, 0.5, 0.5);
       Som.musica("chefe", J.fase.tom); Som.tocar("chefe"); Telas.placar(); Telas.dica(D.nome, 2.2);
     }
     // ondas do pulo do chefe e avisos no chão
@@ -557,7 +557,7 @@ const Jogo = {
     }
     J.ondas = J.ondas.filter((o) => !o.fora);
     const c = J.chefe; if (!c) return;
-    const d = j.x - c.x, bravo = c.vida <= c.vidaMax / 2, ritmo = (bravo ? 1.4 : 1) * Math.sqrt(J.fase.dif), a1 = J.arenaX + 80, a2 = J.mapa.fim - 80;
+    const d = j.x - c.x, bravo = c.vida <= c.vidaMax / 2, ritmo = CHEFE.ritmo * (bravo ? CHEFE.bravo : 1) * Math.sqrt(J.fase.dif), a1 = J.arenaX + 80, a2 = J.mapa.fim - 80;
     c.t += dt; c.inv = Math.max(0, c.inv - dt); c.esticar *= 1 - 6 * dt; c.vy += 2100 * dt;
     const voando = !c.chao; c.x = limitar(c.x + c.vx * dt, a1, a2); c.y += c.vy * dt; if (c.y >= CHAO) { c.y = CHAO; c.vy = 0; c.chao = true; } else c.chao = false;
     if (c.estado === "cai") { c.vx = 0; return this.fimDoChefe(c, dt); }
@@ -571,13 +571,13 @@ const Jogo = {
     } else if (c.estado === "ataca") {
       const vez = (n, cada) => { while (c.feito < n && c.t > c.feito * cada) { c.feito++; return true; } return false; };
       if (c.ataque === "tiro") {                       // palavras: a baixa se pula, a alta se abaixa
-        const n = bravo ? 4 : 3; if (vez(n, 0.55 / ritmo)) { c.esticar = -0.7; Som.tocar("lingua"); this.tiro({ tipo: "palavra", texto: D.tiro, mau: true, x: c.x + c.dir * 70, y: CHAO - (c.feito % 2 ? 26 : 86), vx: 380 * ritmo * c.dir, vy: 0 }); } if (c.feito >= n && c.t > n * 0.55 / ritmo) this.descansar(c);
+        const n = bravo ? 3 : 2; if (vez(n, 0.65 / ritmo)) { c.esticar = -0.7; Som.tocar("lingua"); this.tiro({ tipo: "palavra", texto: D.tiro, mau: true, x: c.x + c.dir * 70, y: CHAO - (c.feito % 2 ? 26 : 86), vx: 380 * ritmo * c.dir, vy: 0 }); } if (c.feito >= n && c.t > n * 0.65 / ritmo) this.descansar(c);
       } else if (c.ataque === "leque") {
         const n = bravo ? 2 : 1; if (vez(n, 0.8)) { c.esticar = -0.7; Som.tocar("soco"); for (let i = 0; i < 6; i++) this.tiro({ tipo: "papel", mau: true, x: c.x + c.dir * 50, y: c.y - 110, l: 26, a: 24, vx: c.dir * (120 + i * 92 + c.feito * 30), vy: -520 + i * 25, g: 900 }); } if (c.feito >= n && c.t > n * 0.8) this.descansar(c);
       } else if (c.ataque === "chuva") {               // a sombra no chão mostra onde vai cair
         const n = bravo ? 9 : 6; if (vez(n, 0.2)) { const x = c.feito % 3 === 1 ? j.x : sorteio(a1, a2); J.ondas.push({ tipo: "aviso", x, t: 0, dura: 0.75, arte: D.cai || "pedra", sp: por("sombra", x, CHAO, 0.6, 10, 0.5, 0.5) }); this.tremer(2); } if (c.feito >= n && c.t > n * 0.2 + 0.8) this.descansar(c);
       } else if (c.ataque === "investida") {
-        c.vx = 620 * ritmo * c.dir; c.anim += dt * 18; if (Math.random() < dt * 30) this.poeira(c.x, CHAO, 1); if (c.x <= a1 + 2 && c.dir < 0 || c.x >= a2 - 2 && c.dir > 0) { this.tremer(9); Som.tocar("pancada"); this.descansar(c, 1.5); } else if (c.t > 1.6) this.descansar(c);
+        c.vx = 620 * ritmo * c.dir; c.anim += dt * 18; if (Math.random() < dt * 30) this.poeira(c.x, CHAO, 1); if (c.x <= a1 + 2 && c.dir < 0 || c.x >= a2 - 2 && c.dir > 0) { this.tremer(9); Som.tocar("pancada"); this.descansar(c, CHEFE.descanso + 0.5); } else if (c.t > 1.6) this.descansar(c);
       }
     } else if (c.estado === "cansado") { c.vx = 0; if (c.t > (c.pausa || 0.9) / ritmo) { c.estado = "anda"; c.t = 0; } }
     // encostar no chefe machuca; pisar na cabeça dele tira vida
@@ -585,10 +585,13 @@ const Jogo = {
       if (j.vy > 80 && j.y < c.y - c.a + 50) { j.vy = -760; j.impulso = true; j.vx = -c.dir * -200; j.noAr = 0; this.ferirChefe(2, j.dir); } else if (c.estado !== "cansado") this.dano(c.x);
     }
   },
-  descansar(c, pausa = 0.9) { c.estado = "cansado"; c.t = 0; c.pausa = pausa; c.vx = 0; },
+  descansar(c, pausa = CHEFE.descanso) { c.estado = "cansado"; c.t = 0; c.pausa = pausa; c.vx = 0; },
   ferirChefe(forca, dir) {
     const c = J.chefe; if (!c || c.inv > 0 || c.estado === "cai" || c.estado === "entra") return;
     c.vida = Math.max(0, c.vida - forca); c.inv = 0.32; c.pisca = 0.18; c.esticar = -0.8; J.para = 0.06; this.tremer(5); this.impacto(c.x - dir * 24, c.y - c.a * 0.6, 0xfff0a8, 1); this.faiscas(c.x, c.y - c.a * 0.6, 10); Som.tocar("acerto"); Telas.placar();
+    if (!c.deuVida && c.vida > 0 && c.vida <= c.vidaMax / 2) {   // na metade da luta cai um coração
+      c.deuVida = true; const i = { tipo: "vida", x: (J.arenaX + J.mapa.fim) / 2, y: 120, l: 34, a: 34, vx: 0, vy: 0, t: 0 }; i.sp = por("o_vida", i.x, i.y, 0.52, 15); J.itens.push(i);
+    }
     if (c.vida <= 0) { c.estado = "cai"; c.t = 0; c.vy = -520; c.chao = false; J.ondas.forEach((o) => o.sp.destroy()); J.ondas = []; J.tiros.forEach((t) => { if (t.mau) t.morto = true; }); J.para = 0.25; this.tremer(16); Som.musica(null); c.balao?.c.destroy(); c.balao = null; }
   },
   fimDoChefe(c, dt) {
