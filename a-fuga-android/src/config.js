@@ -23,6 +23,8 @@ const CHEFE = {
   descanso: 1.5,                // segundos parado depois de atacar: a hora de bater nele
   ajuda: 0.12,                  // a cada vez que a pessoa é presa, ele começa com menos vida (até 3 vezes)
 };
+// par ou ímpar antes da luta: quem ganha encontra o chefe tonto e com menos vida
+const PAR = { tira: 0.25, tonto: 4 };   // parte da vida que ele perde e segundos que fica tonto
 const PONTOS = { sapo: 30, burocrata: 10, cartazista: 20, panfleteiro: 20, drone: 30, rato: 15, barata: 25, jacare: 60, patriota: 22, laser: 22, moeda: 5, chefe: 1000 };
 
 // tamanho dos quadros de animação (sai do ferramentas/preparar_artes.py)

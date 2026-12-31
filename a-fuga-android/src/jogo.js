@@ -29,7 +29,7 @@ const Jogo = {
     for (const n in FOLHAS) c.load.spritesheet("g_" + n, `gente/${n}.png`, { frameWidth: FOLHAS[n][0], frameHeight: FOLHAS[n][1] });
     for (const n of ["moeda0", "moeda1", "moeda2", "moeda3", "ovo", "ovo_racha", "lingua_ponta", "lingua_meio", "coco", "vaso", "pinha", "pedra", "van", "fogo0", "fogo1", "papel0", "papel1", "drone0", "drone1",
       "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "cone", "placa", "pa", "moto", "vida", "pastel", "caldo", "laser", "caixa", "esfera", "osso", "caramelo", "caramelo0", "caramelo1", "caramelo2", "caramelo3", "caramelo4", "caramelo5", "caramelo_cava0", "caramelo_cava1", "toca0", "toca1", "bueiro", "escada", "barco", "barco_b", "tronco_rio", "pedra_rio", "rampa", "cais", "bonde", "bondinho", "bondinho_g", "bola"]) c.load.image("o_" + n, `objetos/${n}.png`);
-    for (const n of ["chinelo", "brigadeiro", "sombrinha"]) c.load.image("o_" + n, `objetos/${n}.png`);
+    for (const n of ["chinelo", "brigadeiro", "sombrinha", "pista"]) c.load.image("o_" + n, `objetos/${n}.png`);
     for (const t of ["rua", "rua_n", "terra", "terra_n"]) for (const n of [2, 3, 4]) c.load.image(`o_buraco_${t}${n}`, `objetos/buraco_${t}${n}.png`);
     for (const t in TIPOS) for (let q = 0; q < (TIPOS[t].arte || 0); q++) c.load.image("b_" + t + q, `gente/${t}${q}.png`);
     c.load.image("f0_0", "fundos/f0_0.jpg");
@@ -80,19 +80,33 @@ const Jogo = {
       numero, fase, mapa, inf, sala: null, barco: false, cao: null, osso: 0, pedras: [], rampas: [], tocas: [], enfeite: null, extra: volta?.extra || 0, tempo: volta?.tempo || 0, cam: 0, treme: 0, para: 0, fim: null,
       caixas: [], barras: [], inimigos: [], tiros: [], itens: [], moedas: [], caindo: [], molas: [], bandeiras: [], motos: [], efeitos: [], textos: [], ondas: [],
       ovos: [], cajuSolto: null, chefe: null, van: null, moedasPegas: volta?.moedas || 0, totalMoedas: 0, pontos: volta?.pontos || 0, prisoes: volta?.prisoes || 0,
-      pegas: new Set(volta?.pegas || []), ponto: volta?.ponto || null, salvo: volta?.ponto ? { ...volta } : null, enfeites: [], obras: [], proxFala: 0,
+      pegas: new Set(volta?.pegas || []), ponto: volta?.ponto || null, salvo: volta?.ponto ? { ...volta } : null, enfeites: [], obras: [], proxFala: 0, par: volta?.par || { num: Math.floor(Math.random() * 11) },
     };
     const x0 = J.ponto ? J.ponto.x : 110;
     J.j = { x: x0, y: CHAO, l: 30, a: 82, vx: 0, vy: 0, dir: 1, chao: true, chaoTempo: 0.1, baixo: false, vidas: Math.max(JOGADOR.vidas, volta?.vidas || vidas), inv: 0, soco: 0, bateu: new Set(), anim: 0, seguro: x0,
       montado: !!volta?.montado, lingua: null, cheio: 0, poder: null, fogo: 0, escudo: false, turbo: 0, helice: 0, caldo: 0, doce: 0, flutua: false, noAr: 0, municao: volta?.municao || 0, esticar: 0, passoT: 0, empurra: 0 };
     J.cam = limitar(x0 - this.larg * 0.35, 0, mapa.fim - this.larg);
     this.cenario();
-    mapa.coisas.forEach((c, i) => this.criar(c, i));
+    mapa.coisas.forEach((c, i) => this.criar(c, i)); if (fase.chefe) this.esconderPista();
     J.j.sp = por("h_parado", 0, 0, PX, 30); J.j.sombra = por("sombra", 0, 0, 0.7, 9, 0.5, 0.5); J.j.canoa = por("o_barco", 0, 0, PX, 31, 0.5, 0.42).setVisible(false); J.j.sombrinha = por("o_sombrinha", 0, 0, 1, 32, 0.5, 0.94).setVisible(false);
     J.j.bolha = por("bolha", 0, 0, 1, 31, 0.5, 0.5).setVisible(false); J.j.anel = por("bolha_anel", 0, 0, 1, 31, 0.5, 0.5).setVisible(false); J.j.aura = por("brilho", 0, 0, 2.2, 29, 0.5, 0.5).setBlendMode("ADD").setTint(0x4ac8ff).setVisible(false);
     J.j.linguaM = por("o_lingua_meio", 0, 0, PX, 32, 0, 0.5).setVisible(false); J.j.linguaP = por("o_lingua_ponta", 0, 0, PX, 33, 0.1, 0.5).setVisible(false);
     if (volta?.comCaju) this.soltarCaju(x0 + 90, CHAO, false);
     this.jogando = true; Som.musica("fase", fase.tom); this.desenhar(0); Telas.placar();
+  },
+  esconderPista() {                                         // o número do chefe no par ou ímpar, riscado numa tabuinha no meio da fase
+    const m = J.mapa, R = m.rio, agua = (x) => R && x > R.x1 + 60 && x < R.x2 - 60, coisas = [...J.caixas, ...J.molas, ...J.bandeiras, ...J.ovos, ...J.tocas];
+    const livre = (x) => (agua(x) || [-34, 0, 34].every((k) => this.temChao(x + k, x + k))) && !m.buracos.some((b) => x > b.x1 - 170 && x < b.x2 + 170) && !coisas.some((c) => Math.abs(c.x - x) < 80);
+    let x = m.arena / 2; for (let d = 0; d < m.arena * 0.3; d += TAM / 2) { const q = [x + d, x - d].find(livre); if (q) { x = q; break; } }
+    const f = J.fase, cor = f.noite || ["chuva", "vagalumes"].includes(f.clima) ? 0x8a90b8 : 0xd8d0c0, y = agua(x) ? CHAO + 26 : CHAO - 4;
+    J.pista = por("o_pista", x, y, 1, 6).setTint(cor);
+    S.add.text(x + 13, y - 50, J.par.num, { fontFamily: "Jersey, sans-serif", fontSize: 26, color: "#decea8" }).setOrigin(0.5).setDepth(6.1).setRotation(-0.08).setTint(cor === 0xd8d0c0 ? cor : 0xe0e0ff);
+  },
+  // resultado do par ou ímpar: "lado" é "par" ou "impar", "n" é o número que a pessoa colocou
+  disputar(lado, n) { const soma = n + J.par.num, deu = soma % 2 ? "impar" : "par"; J.par.jogou = true; J.par.ganhou = lado === deu; return { soma, deu, ganhou: J.par.ganhou }; },
+  depoisDoPar() {
+    const c = J?.chefe; if (!c || !J.par.ganhou) return;
+    c.vida = Math.max(1, c.vida - Math.max(1, Math.round(c.vidaMax * PAR.tira))); c.tonto = PAR.tonto; this.descansar(c, PAR.tonto * CHEFE.ritmo * Math.sqrt(J.fase.dif)); this.texto(c.x, c.y - 180, "TONTO!", "#ffe27a", 34); Telas.placar();
   },
   limpar() { if (S) { S.children.removeAll(true); S.cameras.main.resetFX(); } J = null; },
 
@@ -423,7 +437,7 @@ const Jogo = {
     const j = J.j; J.fim = "preso"; J.prisoes++; j.vidas = 0; j.vy = -620; j.vx = 0; J.pulando = false; Som.musica(null); Som.tocar("preso"); Telas.placar();
     setTimeout(() => { if (J && J.fim === "preso") { if (J.inf) this.fimInfinito(); else Telas.mostrarPreso(); } }, 900);
   },
-  volta() { return { ponto: J.ponto, moedas: J.salvo?.moedas ?? 0, extra: J.salvo?.extra ?? 0, pontos: J.salvo?.pontos ?? 0, pegas: J.salvo?.pegas ?? [], prisoes: J.prisoes, tempo: J.tempo, comCaju: J.salvo?.comCaju, vidas: J.salvo?.vidas, municao: J.salvo?.municao ?? 0 }; },
+  volta() { return { ponto: J.ponto, moedas: J.salvo?.moedas ?? 0, extra: J.salvo?.extra ?? 0, pontos: J.salvo?.pontos ?? 0, pegas: J.salvo?.pegas ?? [], prisoes: J.prisoes, par: J.par, tempo: J.tempo, comCaju: J.salvo?.comCaju, vidas: J.salvo?.vidas, municao: J.salvo?.municao ?? 0 }; },
 
   // ===================== CAJU SOLTO E OVOS =====================
   soltarCaju(x, y, assustado, dir = 1) {
@@ -694,7 +708,8 @@ const Jogo = {
     c.t += dt; c.inv = Math.max(0, c.inv - dt); c.esticar *= 1 - 6 * dt; c.vy += 2100 * dt;
     const voando = !c.chao; c.x = limitar(c.x + c.vx * dt, a1, a2); c.y += c.vy * dt; if (c.y >= CHAO) { c.y = CHAO; c.vy = 0; c.chao = true; } else c.chao = false;
     if (c.estado === "cai") { c.vx = 0; return this.fimDoChefe(c, dt); }
-    if (voando && c.chao) { this.tremer(12); this.poeira(c.x, CHAO, 12); Som.tocar("pancada"); c.esticar = -1.3; c.vx = 0; if (c.estado === "salto") { for (const v of [-1, 1]) J.ondas.push({ tipo: "onda", x: c.x + v * 50, vx: v * 340 * ritmo, t: 0, sp: por("brilho", 0, 0, 0.8, 21, 0.5, 0.5).setTint(0xffc860).setBlendMode("ADD") }); } c.estado = "anda"; c.t = 0; }
+    if (voando && c.chao) { this.tremer(12); this.poeira(c.x, CHAO, 12); Som.tocar("pancada"); c.esticar = -1.3; c.vx = 0; if (c.estado === "entra") { if (J.par.jogou) { c.estado = "anda"; c.t = 0; return this.depoisDoPar(); } Telas.parOuImpar(); } if (c.estado === "salto") { for (const v of [-1, 1]) J.ondas.push({ tipo: "onda", x: c.x + v * 50, vx: v * 340 * ritmo, t: 0, sp: por("brilho", 0, 0, 0.8, 21, 0.5, 0.5).setTint(0xffc860).setBlendMode("ADD") }); } c.estado = "anda"; c.t = 0; }
+    if (c.tonto > 0) { c.tonto -= dt; if (Math.random() < dt * 9) this.voar("ponto", c.x + Math.cos(c.t * 7) * 46, c.y - c.a - 14 + Math.sin(c.t * 7) * 9, { esc: 1.3, t: 0.6, cor: 0xffe27a, soma: true }); }
     const dirigir = () => { c.dir = d > 0 ? 1 : -1; };
     if (c.estado === "anda") {
       dirigir(); c.vx = Math.abs(d) > 220 ? 70 * ritmo * c.dir : -30 * c.dir; c.anim += dt * 7;

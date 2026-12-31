@@ -79,6 +79,26 @@ const Telas = {
     const barra = qual && d.querySelector("i"); if (barra) barra.style.width = (100 * (qual === "turbo" ? j.turbo / 5 : qual === "doce" ? j.doce / JOGADOR.doce : qual === "caldo" ? j.caldo / JOGADOR.caldo : j.helice / 12)).toFixed(0) + "%";
   },
 
+  // par ou ímpar com o chefe, antes da luta: o jogo fica parado até a pessoa terminar
+  parOuImpar() {
+    this.par = {}; this.pausado = true; this.abrir("par"); $("par-nome").textContent = J.chefe.nome;
+    $("par-escolha").hidden = false; $("par-fim").hidden = true; this.marcarPar();
+  },
+  marcarPar() {
+    document.querySelectorAll("[data-lado]").forEach((b) => b.setAttribute("aria-pressed", this.par.lado === b.dataset.lado));
+    document.querySelectorAll("[data-dedos]").forEach((b) => b.setAttribute("aria-pressed", this.par.n === +b.dataset.dedos));
+    $("botao-par").disabled = !this.par.lado || this.par.n === undefined;
+  },
+  maos(n) { return `<span class="maos"><img src="arte/objetos/mao${Math.min(n, 5)}.png" alt=""><img class="vira" src="arte/objetos/mao${Math.max(0, n - 5)}.png" alt=""></span><b>${n}</b>`; },
+  revelarPar() {
+    const { lado, n } = this.par, r = Jogo.disputar(lado, n), nome = (l) => (l === "par" ? "PAR" : "ÍMPAR");
+    $("par-eu").innerHTML = this.maos(n); $("par-ele").innerHTML = this.maos(J.par.num); $("par-soma").textContent = `${n} + ${J.par.num} = ${r.soma}. Deu ${nome(r.deu)}!`;
+    $("par-titulo").textContent = r.ganhou ? "VOCÊ GANHOU!" : "O CHEFE GANHOU!"; $("par-titulo").className = r.ganhou ? "bom" : "ruim";
+    $("par-texto").textContent = r.ganhou ? "Ele ficou tonto e perdeu um pouco de vida. Aproveite!" : "A luta começa normal. Dica: no meio da fase tem uma tabuinha com o número dele.";
+    $("par-escolha").hidden = true; $("par-fim").hidden = false; Som.tocar(r.ganhou ? "vitoria" : "chefe"); if (!document.body.classList.contains("com-toque")) $("botao-lutar").focus();
+  },
+  lutar() { this.par = null; this.pausado = false; this.abrir(null); this.placar(); Som.pausar(false); Jogo.depoisDoPar(); },
+
   alternarPausa() {
     if (!Jogo.jogando || J?.fim || (this.atual && this.atual !== "pausa")) return;
     this.pausado = !this.pausado; this.abrir(this.pausado ? "pausa" : null); Som.pausar(this.pausado); if (!this.pausado) this.placar();
@@ -142,6 +162,8 @@ const Telas = {
       if (b.dataset.vai) this.sair(b.dataset.vai);
       if (b.dataset.fase) this.jogar(+b.dataset.fase);
       if (b.dataset.parada) { const v = $("van-mapa"), i = +b.dataset.parada; v.getAnimations?.().forEach((a) => a.cancel()); v.style.left = MAPA[i][0] + "%"; v.style.top = MAPA[i][1] + "%"; this.mostrarDestino(i); }
+      if (b.dataset.lado) { this.par.lado = b.dataset.lado; this.marcarPar(); }
+      if (b.dataset.dedos) { this.par.n = +b.dataset.dedos; this.marcarPar(); }
       if (b.dataset.cor) this.escolherCor(b.dataset.cor);
       if (b.dataset.item) this.escolherItem(b.dataset.item);
       if (b.dataset.opcao) { const o = b.dataset.opcao; Salvar.dados[o] = !Salvar.dados[o]; Salvar.gravar(); this.opcoes(); }
@@ -154,6 +176,8 @@ const Telas = {
         case "botao-viajar": this.jogar(this.destino, null, this.vidasMapa); break;
         case "botao-tentar": this.jogar(this.faseEscolhida, Jogo.volta()); break;
         case "botao-proxima": Loja.mostrarAnuncio("entre-fases").finally(() => { const v = J?.j.vidas; Jogo.limpar(); this.mapa(this.faseEscolhida, this.faseEscolhida + 1, v); }); break;
+        case "botao-par": this.revelarPar(); break;
+        case "botao-lutar": this.lutar(); break;
         case "botao-confirmar": this.confirmarCompra(); break;
         case "botao-cancelar": this.loja(); break;
         case "botao-de-novo": this.jogar(this.faseEscolhida); break;
@@ -176,7 +200,7 @@ const Telas = {
     create() { S = this; Jogo.texturas(this); const ajustar = () => { medir(); game.scale.setGameSize(Math.round(Jogo.larg * Jogo.escala), Math.round(ALTURA * Jogo.escala)); this.cameras.main.setOrigin(0, 0).setZoom(Jogo.escala); if (J) Jogo.desenhar(0); }; ajustar(); addEventListener("resize", ajustar); window.pronto = true; Telas.abrir("inicio"); },
     update(t, ms) {
       if (!J || Telas.pausado || window.semRelogio) return; const dt = Math.min(ms / 1000, 0.05); sobra += dt;
-      while (sobra >= PASSO && J) { sobra -= PASSO; Jogo.passo(PASSO); } if (J) Jogo.desenhar(dt);
+      while (sobra >= PASSO && J && !Telas.pausado) { sobra -= PASSO; Jogo.passo(PASSO); } if (J) Jogo.desenhar(dt);
     },
   };
   const game = new Phaser.Game({ type: Phaser.AUTO, parent: "tela", width: Math.round(Jogo.larg * Jogo.escala), height: Math.round(ALTURA * Jogo.escala), backgroundColor: "#0d0a1a", banner: false, audio: { noAudio: true }, input: { mouse: false, touch: false, keyboard: false, gamepad: false }, render: { antialias: true, powerPreference: "high-performance" }, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: cena });
