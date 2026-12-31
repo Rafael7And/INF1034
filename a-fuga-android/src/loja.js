@@ -12,7 +12,7 @@ const Loja = {
   comprarItem(id) {
     const c = ITENS_LOJA[id], d = Salvar.dados, n = d.itens[id] || 0;
     if (d.moedas < c.preco || n >= MAX_ITENS) return false;
-    d.moedas -= c.preco; d.itens[id] = n + 1; Salvar.gravar(); return true;
+    d.moedas -= c.preco; d.itens[id] = Math.min(MAX_ITENS, n + (c.rende || 1)); Salvar.gravar(); return true;
   },
   // --- para ligar ao Google Play depois (hoje não fazem nada) ---
   mostrarAnuncio(quando) { return Promise.resolve(false); },

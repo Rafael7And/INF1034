@@ -2,7 +2,7 @@
 // Junta teclado e botões de toque. O jogo só pergunta: "está segurando?" ou "acabou de apertar?"
 const Controles = {
   seguro: { esq: false, dir: false, baixo: false, pulo: false }, apertos: {}, dedos: new Map(), teclas: new Set(),
-  mapa: { ArrowLeft: "esq", KeyA: "esq", ArrowRight: "dir", KeyD: "dir", ArrowDown: "baixo", KeyS: "baixo", Space: "pulo", ArrowUp: "pulo", KeyW: "pulo", KeyZ: "ataque", KeyJ: "ataque", KeyX: "poder", KeyK: "poder", Digit1: "pastel", Numpad1: "pastel", Digit2: "caldo", Numpad2: "caldo" },
+  mapa: { ArrowLeft: "esq", KeyA: "esq", ArrowRight: "dir", KeyD: "dir", ArrowDown: "baixo", KeyS: "baixo", Space: "pulo", ArrowUp: "pulo", KeyW: "pulo", KeyZ: "ataque", KeyJ: "ataque", KeyX: "poder", KeyK: "poder", KeyC: "caramelo", Digit1: "pastel", Numpad1: "pastel", Digit2: "caldo", Numpad2: "caldo", Digit3: "chinelo", Numpad3: "chinelo", Digit4: "brigadeiro", Numpad4: "brigadeiro" },
   apertar(a) { this.apertos[a] = 0.13; },          // o aperto vale por 0,13 s: perdoa quem aperta um pouco antes
   usar(a) { if (this.apertos[a] > 0) { this.apertos[a] = 0; return true; } return false; },
   passar(dt) { for (const a in this.apertos) this.apertos[a] -= dt; },
@@ -32,7 +32,7 @@ const Controles = {
     };
     const area = document.getElementById("toque");
     const mudar = (e, novo) => {
-      let a = qual(e); if (!novo && a in ITENS_LOJA) a = null;   // item só com toque de verdade, não escorregando o dedo
+      let a = qual(e); if (!novo && (a in ITENS_LOJA || a === "caramelo")) a = null;   // item só com toque de verdade, não escorregando o dedo
       const antes = this.dedos.get(e.pointerId);
       if (!novo && antes === undefined) return;
       if (a !== antes) { this.dedos.set(e.pointerId, a); if (a) { this.apertar(a); if (navigator.vibrate && novo) navigator.vibrate(8); } this.juntar(); }
