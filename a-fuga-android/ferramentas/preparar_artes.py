@@ -3,7 +3,7 @@ recorta os quadros das animações, tira o fundo do juiz, corta os cenários em 
 Rode com:  python ferramentas/preparar_artes.py"""
 import os
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageEnhance
 from scipy import ndimage as nd
 
 AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -123,8 +123,8 @@ def acender(n, caixas, cor, forca=0.8, raio=22):
 
 
 def pedacos(img, numero):
-    """corta em 8 pedaços de 960 (muitos celulares não aceitam imagem maior que 2048)"""
-    for i in range(8):
+    """corta em pedaços de 960 (muitos celulares não aceitam imagem maior que 2048)"""
+    for i in range(img.width // 960):
         gravar(img.crop((i * 960, 0, i * 960 + 960, 600)).convert("RGB"), "fundos", f"f{numero}_{i}.jpg", quality=90, subsampling=0)
     gravar(img.crop((0, 0, 900, 600)).resize((480, 320), Image.LANCZOS).convert("RGB"), "fundos", f"mini{numero}.jpg", quality=86)
 
@@ -190,19 +190,8 @@ def cenarios():
     pedacos(Image.fromarray((n * 255).astype(np.uint8)), 5)
 
 
-def frente():
-    """folhas de palmeira e galhos desfocados, que passam na frente da câmera"""
-    f = Image.open(os.path.join(ORIG, "fundos", "fase 1.png")).convert("RGB").crop((500, 0, 790, 190))
-    a = np.array(f).astype(int)
-    m = Image.fromarray((((a[..., 1] > a[..., 2] + 18) | (a.sum(-1) < 190)) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
-    f = f.convert("RGBA"); f.putalpha(m)
-    g = Image.new("RGBA", (980, 660)); f = f.resize((900, 590), Image.LANCZOS); g.paste(f, (40, 30), f)
-    v = np.array(g.filter(ImageFilter.GaussianBlur(7))).astype(float); v[..., :3] *= [.45, .5, .6]
-    gravar(Image.fromarray(v.astype(np.uint8)), "fundos", "frente.png")
-
-
 if __name__ == "__main__":
-    heroi(); frente()
+    heroi()
     for n, h in ALTURAS.items():
         animacao(n, h)
     # o Sapo-Mor e o Rei do Panfleto são chefes: as mesmas artes, em tamanho grande

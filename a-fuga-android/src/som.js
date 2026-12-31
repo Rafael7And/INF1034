@@ -40,7 +40,7 @@ const Som = {
       mola: () => n(180, 900, 0.28, "triangle", 0.25), buzina: () => { n(440, 440, 0.16, "square", 0.09); n(440, 440, 0.3, "square", 0.09, 0.22); },
       pancada: () => { r(0.35, 120, 0.9, 0, null, "lowpass"); n(110, 35, 0.35, "sine", 0.5); }, chefe: () => [147, 139, 131, 98].forEach((f, i) => n(f, f, 0.24, "sawtooth", 0.13, i * 0.2)),
       vitoria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => n(f, f, 0.2, "square", 0.09, i * 0.13)), preso: () => [392, 330, 262, 196].forEach((f, i) => n(f, f * 0.97, 0.3, "triangle", 0.25, i * 0.22)),
-      botao: () => n(660, 880, 0.07, "square", 0.05),
+      latido: () => [0, 0.17].forEach((q) => { n(520, 190, 0.1, "sawtooth", 0.13, q); r(0.07, 900, 0.2, q); }), botao: () => n(660, 880, 0.07, "square", 0.05),
     })[nome]?.();
   },
   // ---------- música: baixo + acordes no contratempo + melodia + batida ----------

@@ -7,13 +7,47 @@ const Telas = {
     document.querySelectorAll(".tela").forEach((t) => (t.hidden = t.id !== "tela-" + nome)); this.atual = nome;
     $("placar").hidden = $("toque").hidden = nome !== null; Controles.soltarTudo();
     if (nome) $("dica").hidden = true;
-    document.body.classList.toggle("no-menu", ["inicio", "fases", "loja"].includes(nome));
-    if (nome === "fases") this.fases(); if (nome === "loja") this.loja();
+    document.body.classList.toggle("no-menu", ["inicio", "fases", "loja", "mapa"].includes(nome));
+    if (nome === "fases") this.fases(); if (nome === "loja") this.loja(); if (nome === "inicio") this.inicio();
     const b = nome && $("tela-" + nome).querySelector("button.forte"); if (b && !document.body.classList.contains("com-toque")) b.focus();
   },
   jogar(n, volta, vidas) {
-    Som.ligar(); this.faseEscolhida = n; this.pausado = false; CajuCor.preparar(Salvar.dados.cor); this.abrir(null); Jogo.comecar(n, volta, vidas);
+    Som.ligar(); this.faseEscolhida = n; this.modo = "historia"; this.pausado = false; CajuCor.preparar(Salvar.dados.cor);
+    return this.preparar(FASES[n].fundo, () => this.entrar(n, volta, vidas));
+  },
+  // carrega o cenário (com a barrinha) e só então começa
+  preparar(fundo, pronto) {
+    if (Jogo.fundo === fundo) { pronto(); return Promise.resolve(); }
+    const vez = (this.vez = (this.vez || 0) + 1); Jogo.jogando = false; Jogo.limpar(); $("barra-carga").style.width = "0%"; $("aviso-carga").textContent = "Carregando…"; this.abrir("carga");
+    return Jogo.abrirFundo(fundo, (v) => { $("barra-carga").style.width = v * 100 + "%"; }).then(() => { if (vez === this.vez) pronto(); });
+  },
+  entrar(n, volta, vidas) {
+    this.abrir(null); Jogo.comecar(n, volta, vidas);
     if (!volta) { this.dica(`Fase ${n + 1}: ${FASES[n].nome}`, 2.4); if (n === 0 && !Salvar.dados.viuDica) { Salvar.dados.viuDica = true; Salvar.gravar(); setTimeout(() => this.dica(document.body.classList.contains("com-toque") ? "Soco quebra caixas. Encoste no ovo!" : "Setas andam, Espaço pula, Z ataca, X usa o poder", 4), 2700); } }
+  },
+  // modo infinito: sorteia um lugar e os pedaços do mapa; a cada trecho fica mais difícil
+  infinito(a) {
+    Som.ligar(); this.modo = "infinito"; this.pausado = false; CajuCor.preparar(Salvar.dados.cor);
+    const inf = { n: 1, metros: 0, moedas: 0, ...a, fase: montarTrecho(a?.n || 1, a?.fundo) };
+    return this.preparar(inf.fase.fundo, () => { this.abrir(null); Jogo.comecar(-1, inf.volta, 0, inf); this.dica(`Trecho ${inf.n}: ${inf.fase.nome}`, 2.2); });
+  },
+  mostrarFimInfinito(r) {
+    $("texto-infinito").textContent = `Você fugiu por ${r.metros} metros`; $("recorde-infinito").textContent = r.recorde ? "Novo recorde!" : `Seu recorde: ${Salvar.dados.infinito} metros`;
+    $("dados-infinito").textContent = `${r.trechos} ${r.trechos > 1 ? "trechos" : "trecho"}, ${r.pontos} pontos, ${r.moedas} moedas`; this.abrir("infinito");
+  },
+  inicio() { $("recorde-inicio").textContent = Salvar.dados.infinito ? `Recorde: ${Salvar.dados.infinito} metros` : "Vá o mais longe que puder"; },
+  // mapa da viagem: a van sai de uma cidade e vai até a próxima
+  mapa(de, para, vidas) {
+    this.destino = para; this.vidasMapa = vidas; this.abrir("mapa");
+    $("pontos-mapa").innerHTML = MAPA.map(([x, y], i) => `<button class="parada ${i < para ? "feita" : i === para ? "alvo" : ""}" style="left:${x}%;top:${y}%" data-parada="${i}" ${i < Salvar.dados.fases ? "" : "disabled"} aria-label="Fase ${i + 1}: ${FASES[i].nome}">${i + 1}</button>`).join("");
+    const v = $("van-mapa"), [x1, y1] = MAPA[de], [x2, y2] = MAPA[para], pode = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    v.style.left = x2 + "%"; v.style.top = y2 + "%"; v.classList.toggle("volta", x2 < x1); this.mostrarDestino(para);
+    v.getAnimations?.().forEach((a) => a.cancel());
+    if (de !== para && pode) { v.animate([{ left: x1 + "%", top: y1 + "%" }, { left: x2 + "%", top: y2 + "%" }], { duration: 1900, delay: 350, fill: "backwards", easing: "ease-in-out" }); Som.tocar("buzina"); }
+  },
+  mostrarDestino(i) {
+    this.destino = i; const f = FASES[i]; $("titulo-mapa").textContent = `Fase ${i + 1}: ${f.nome}`; $("cidade-mapa").textContent = f.cidade;
+    document.querySelectorAll("[data-parada]").forEach((b) => b.classList.toggle("alvo", +b.dataset.parada === i));
   },
   dica(t, s = 3) { if (this.atual) return; const d = $("dica"); d.textContent = t; d.classList.remove("sai"); d.hidden = false; clearTimeout(this.relogioDica); this.relogioDica = setTimeout(() => d.classList.add("sai"), s * 1000); },
 
@@ -28,6 +62,10 @@ const Telas = {
     bA.dataset.icone = j.montado ? "lingua" : "soco"; bA.setAttribute("aria-label", j.montado ? "Linguada" : "Soco");
     const fogo = j.montado && j.fogo > 0; bP.hidden = !fogo && !j.municao; bP.dataset.icone = fogo ? "fogo" : "laser"; bP.querySelector("b").textContent = fogo ? j.fogo : j.municao || "";
     for (const id in ITENS_LOJA) { const b = document.querySelector(`[data-acao="${id}"]`), n = Salvar.dados.itens[id] || 0; b.hidden = !n; b.querySelector("b").textContent = "x" + n; }
+    this.osso();
+  },
+  osso() {                                              // botão do caramelo: mostra quantos segundos faltam
+    if (!J) return; const b = document.querySelector('[data-acao="caramelo"]'), n = Math.ceil(J.osso); b.classList.toggle("espera", n > 0); b.querySelector("b").textContent = n || "";
   },
 
   // mostra o poder do Caju: bolas de fogo que sobram, ou quanto tempo falta para o poder acabar
@@ -49,8 +87,9 @@ const Telas = {
 
   fases() {
     const d = Salvar.dados;
+    $("botao-mapa").hidden = false;
     $("lista-fases").innerHTML = FASES.map((f, i) => { const aberta = i < d.fases, e = d.estrelas[i] || 0;
-      return `<button class="fase" data-fase="${i}" ${aberta ? "" : "disabled"} style="background-image:url(arte/fundos/mini${i + 1}.jpg)"><span class="num">${i + 1}</span><span class="info"><strong>${f.nome}</strong><small>${aberta ? (d.recordes[i] ? "Recorde: " + d.recordes[i] : f.cidade) : "Termine a fase " + i}</small><span class="estrelas" aria-label="${e} de 3 estrelas">${[0, 1, 2].map((k) => `<i class="${k < e ? "sim" : ""}"></i>`).join("")}</span></span></button>`; }).join("");
+      return `<button class="fase" data-fase="${i}" ${aberta ? "" : "disabled"} style="background-image:url(arte/fundos/mini${f.fundo}.jpg)"><span class="num">${i + 1}</span><span class="info"><strong>${f.nome}</strong><small>${aberta ? (d.recordes[i] ? "Recorde: " + d.recordes[i] : f.cidade) : "Termine a fase " + i}</small><span class="estrelas" aria-label="${e} de 3 estrelas">${[0, 1, 2].map((k) => `<i class="${k < e ? "sim" : ""}"></i>`).join("")}</span></span></button>`; }).join("");
   },
   loja() {
     const d = Salvar.dados; $("cofre").textContent = d.moedas; $("confirmar").hidden = true; this.compra = null;
@@ -102,15 +141,19 @@ const Telas = {
       const b = e.target.closest("button"); if (!b) return; Som.ligar(); Som.tocar("botao");
       if (b.dataset.vai) this.sair(b.dataset.vai);
       if (b.dataset.fase) this.jogar(+b.dataset.fase);
+      if (b.dataset.parada) { const v = $("van-mapa"), i = +b.dataset.parada; v.getAnimations?.().forEach((a) => a.cancel()); v.style.left = MAPA[i][0] + "%"; v.style.top = MAPA[i][1] + "%"; this.mostrarDestino(i); }
       if (b.dataset.cor) this.escolherCor(b.dataset.cor);
       if (b.dataset.item) this.escolherItem(b.dataset.item);
       if (b.dataset.opcao) { const o = b.dataset.opcao; Salvar.dados[o] = !Salvar.dados[o]; Salvar.gravar(); this.opcoes(); }
       switch (b.id) {
         case "botao-jogar": this.jogar(Math.min(Salvar.dados.fases, FASES.length) - 1); break;
         case "botao-pausa": case "botao-continuar": this.alternarPausa(); break;
-        case "botao-recomecar": this.jogar(this.faseEscolhida); break;
+        case "botao-recomecar": if (this.modo === "infinito") this.infinito(); else this.jogar(this.faseEscolhida); break;
+        case "botao-infinito": case "botao-infinito-de-novo": this.infinito(); break;
+        case "botao-mapa": { const i = Math.min(Salvar.dados.fases, FASES.length) - 1; this.mapa(i, i); break; }
+        case "botao-viajar": this.jogar(this.destino, null, this.vidasMapa); break;
         case "botao-tentar": this.jogar(this.faseEscolhida, Jogo.volta()); break;
-        case "botao-proxima": Loja.mostrarAnuncio("entre-fases").finally(() => this.jogar(this.faseEscolhida + 1, null, J?.j.vidas)); break;
+        case "botao-proxima": Loja.mostrarAnuncio("entre-fases").finally(() => { const v = J?.j.vidas; Jogo.limpar(); this.mapa(this.faseEscolhida, this.faseEscolhida + 1, v); }); break;
         case "botao-confirmar": this.confirmarCompra(); break;
         case "botao-cancelar": this.loja(); break;
         case "botao-de-novo": this.jogar(this.faseEscolhida); break;
