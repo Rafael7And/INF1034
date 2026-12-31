@@ -128,7 +128,7 @@ const Jogo = {
   criar(c, i) {
     const x = c.x + TAM / 2, base = c.y + TAM, { fase } = J, atras = J.ponto && c.x < J.ponto.x - 40;
     switch (c.letra) {
-      case "B": case "V": case "L": { if (J.pegas.has("k" + i)) break; const k = { i, x, y: base, l: TAM, a: TAM, tem: c.letra, bal: 0 }; k.sp = por("o_caixa", x, base, 48 / 87, 12); if (c.letra !== "B") k.sp.setTint(c.letra === "V" ? 0xffb4b4 : 0xa8d8ff); J.caixas.push(k); break; }
+      case "B": case "V": case "L": { if (J.pegas.has("k" + i)) break; const k = { i, x, y: base, l: TAM, a: TAM, tem: c.letra, bal: 0 }; k.sp = por("o_caixa", x, base, 48 / 87, 12); J.caixas.push(k); break; }
       case "C": J.totalMoedas++; if (!J.pegas.has("m" + i)) J.moedas.push({ i, x, y: c.y + 24, sp: por("o_moeda0", x, c.y + 24, 0.8, 14, 0.5, 0.5) }); break;
       case "D": if (!atras) J.ovos.push({ x, y: base, l: 46, a: 58, racha: 0, sp: por("o_ovo", x, base, PX, 13), sb: por("sombra", x, base, 0.45, 9, 0.5, 0.5) }); break;
       case "K": { const b = { x, y: base, ok: J.ponto && x <= J.ponto.x + 1, t: 0 }; b.sp = por(b.ok ? "o_bandeira_ok0" : "o_bandeira", x, base, PX, 11, 0.12, 1); J.bandeiras.push(b); break; }
