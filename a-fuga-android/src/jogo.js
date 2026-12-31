@@ -49,17 +49,17 @@ const Jogo = {
   },
 
   // ---------- começar uma fase (ou voltar da bandeira) ----------
-  comecar(numero, volta) {
+  comecar(numero, volta, vidas = 0) {               // vidas: corações trazidos da fase anterior
     this.limpar();
     const fase = FASES[numero], mapa = montarMapa(fase);
     J = {
       numero, fase, mapa, tempo: volta?.tempo || 0, cam: 0, treme: 0, para: 0, fim: null,
       caixas: [], barras: [], inimigos: [], tiros: [], itens: [], moedas: [], caindo: [], molas: [], bandeiras: [], motos: [], efeitos: [], textos: [], ondas: [],
       ovos: [], cajuSolto: null, chefe: null, van: null, moedasPegas: volta?.moedas || 0, totalMoedas: 0, pontos: volta?.pontos || 0, prisoes: volta?.prisoes || 0,
-      pegas: new Set(volta?.pegas || []), ponto: volta?.ponto || null, enfeites: [], obras: [], proxFala: 0,
+      pegas: new Set(volta?.pegas || []), ponto: volta?.ponto || null, salvo: volta?.ponto ? { ...volta } : null, enfeites: [], obras: [], proxFala: 0,
     };
     const x0 = J.ponto ? J.ponto.x : 110;
-    J.j = { x: x0, y: CHAO, l: 30, a: 82, vx: 0, vy: 0, dir: 1, chao: true, chaoTempo: 0.1, baixo: false, vidas: JOGADOR.vidas, inv: 0, soco: 0, bateu: new Set(), anim: 0, seguro: x0,
+    J.j = { x: x0, y: CHAO, l: 30, a: 82, vx: 0, vy: 0, dir: 1, chao: true, chaoTempo: 0.1, baixo: false, vidas: Math.max(JOGADOR.vidas, volta?.vidas || vidas), inv: 0, soco: 0, bateu: new Set(), anim: 0, seguro: x0,
       montado: !!volta?.montado, lingua: null, cheio: 0, poder: null, fogo: 0, escudo: false, turbo: 0, helice: 0, noAr: 0, municao: volta?.municao || 0, esticar: 0, passoT: 0, empurra: 0 };
     J.cam = limitar(x0 - this.larg * 0.35, 0, mapa.fim - this.larg);
     this.cenario();
@@ -178,7 +178,7 @@ const Jogo = {
     const g = S.add.graphics();
     g.fillStyle(0x15101f).fillRoundedRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, 9).fillTriangle(-11, h / 2, 11, h / 2, 0, h / 2 + 16);
     g.fillStyle(0xffffff).fillRoundedRect(-w / 2, -h / 2, w, h, 7).fillTriangle(-7, h / 2 - 1, 7, h / 2 - 1, 0, h / 2 + 10);
-    dono.balao = { c: S.add.container(dono.x, 0, [g, tx]).setDepth(49), t: tempo, w };
+    dono.balao = { c: S.add.container(dono.x, 0, [g, tx]).setDepth(49), t: tempo, dura: tempo, w };
   },
   voar(chave, x, y, o = {}) {
     if (J.efeitos.length > 160) return;
@@ -352,7 +352,7 @@ const Jogo = {
     const j = J.j; J.fim = "preso"; J.prisoes++; j.vidas = 0; j.vy = -620; j.vx = 0; J.pulando = false; Som.musica(null); Som.tocar("preso"); Telas.placar();
     setTimeout(() => { if (J && J.fim === "preso") Telas.mostrarPreso(); }, 900);
   },
-  volta() { return { ponto: J.ponto, moedas: J.salvo?.moedas ?? 0, pontos: J.salvo?.pontos ?? 0, pegas: J.salvo?.pegas ?? [], prisoes: J.prisoes, tempo: J.tempo, comCaju: J.salvo?.comCaju, municao: J.salvo?.municao ?? 0 }; },
+  volta() { return { ponto: J.ponto, moedas: J.salvo?.moedas ?? 0, pontos: J.salvo?.pontos ?? 0, pegas: J.salvo?.pegas ?? [], prisoes: J.prisoes, tempo: J.tempo, comCaju: J.salvo?.comCaju, vidas: J.salvo?.vidas, municao: J.salvo?.municao ?? 0 }; },
 
   // ===================== CAJU SOLTO E OVOS =====================
   soltarCaju(x, y, assustado, dir = 1) {
@@ -400,6 +400,9 @@ const Jogo = {
       e.vy = Math.min(e.vy + 2100 * dt, 900);
       if (e.tipo === "patriota") { e.vx = T.vel * e.dir; e.anim += dt * 10; this.mover(e, dt); if (e.bateuLado) { e.vy = -560; } if (longe > this.larg * 0.9 || e.y > ALTURA + 100) e.fora = true; continue; }
       const mesmoAndar = Math.abs(j.y - e.y) < 110, perto = longe < 470 && mesmoAndar;
+      if (perto && !e.falou && J.proxFala < J.t && e.estado === "anda") {   // cada um fala quando o jogador chega perto
+        e.falou = true; J.proxFala = J.t + 0.9; this.falar(e, T.falas[J.nFala = ((J.nFala ?? -1) + 1) % T.falas.length], 2.2);
+      }
       if (e.estado === "anda") {
         e.vx = T.vel * dif * e.dir; e.anim += dt * (5 + T.vel * 0.035) * dif;
         if (e.tipo === "sapo" && e.chao && Math.sin(e.anim * 0.8) > 0.98) { e.vy = -330; e.esticar = 0.7; }
@@ -447,20 +450,32 @@ const Jogo = {
     this.poeira(k.x, k.y - 10, 3);
     if (k.tem === "B") { if (Math.random() < 0.35) this.moedinhas(k.x, k.y - 20, 1); } else { const i = { tipo: k.tem === "V" ? "vida" : "laser", x: k.x, y: k.y - 10, l: 34, a: 34, vx: 0, vy: -380, t: 0 }; i.sp = por("o_" + i.tipo, i.x, i.y, 0.52, 15); J.itens.push(i); }
   },
+  puxar(o, alto, dt) {                                       // faz a moeda ou o item voar até o jogador
+    const j = J.j; o.puxa = (o.puxa || 0) + dt;
+    const dx = j.x - o.x, dy = j.y - alto - o.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, (300 + 500 * o.puxa) * dt); o.x += (dx / d) * v; o.y += (dy / d) * v;
+  },
+  sumiuNoBuraco(o) { return o.puxa || (o.y > CHAO - 30 && o.vy > 0 && !this.temChao(o.x - 11, o.x + 11)); },   // nada se perde no buraco: volta para o jogador
+  todasAsMoedas() {                                         // pegou todas as moedas da fase: ganha uma vida
+    const j = J.j, cheio = j.vidas >= 5; if (cheio) J.pontos += 500; else j.vidas++;
+    this.texto(j.x, j.y - 175, "TODAS AS MOEDAS!", "#ffd84a", 30); this.texto(j.x, j.y - 140, cheio ? "+500 PONTOS" : "+1 VIDA!", "#ff8a9a", 28);
+    this.faiscas(j.x, j.y - 60, 24, 0xffe27a, 420); Som.tocar("item");
+  },
   moedinhas(x, y, n) { for (let i = 0; i < n; i++) J.moedas.push({ i: -1, solta: true, x, y, vx: sorteio(-120, 120), vy: sorteio(-420, -260), t: 0, sp: por("o_moeda0", x, y, 0.8, 14, 0.5, 0.5) }); },
   passoCoisas(dt) {
     const j = J.j, eu = caixaDe(j);
     for (const m of J.moedas) {
-      if (m.solta) { m.t += dt; m.vy += 1300 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.y > CHAO - 18 && m.vy > 0 && this.temChao(m.x - 4, m.x + 4)) { m.y = CHAO - 18; m.vy *= -0.5; m.vx *= 0.6; } if (m.t > 7 || m.y > 800) { m.sp.destroy(); m.fora = true; continue; } if (m.t < 0.3) continue; }
+      if (m.solta && ((J.venceu && m.t > 1) || this.sumiuNoBuraco(m))) {   // as moedas do chefe também voam até o jogador
+        m.t += dt; this.puxar(m, 45, dt);
+      } else if (m.solta) { m.t += dt; m.vy += 1300 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.y > CHAO - 18 && m.vy > 0 && this.temChao(m.x - 4, m.x + 4)) { m.y = CHAO - 18; m.vy *= -0.5; m.vx *= 0.6; } if (m.t > 7 || m.y > 800) { m.sp.destroy(); m.fora = true; continue; } if (m.t < 0.3) continue; }
       if (m.pega || (m.x > eu.x1 - 20 && m.x < eu.x2 + 20 && m.y > eu.y1 - 18 && m.y < eu.y2 + 16)) {
-        m.fora = true; m.sp.destroy(); if (m.i >= 0) { J.pegas.add("m" + m.i); J.moedasPegas++; } J.extra = (J.extra || 0) + (m.i < 0 ? 1 : 0); J.pontos += PONTOS.moeda; Som.tocar("moeda"); this.voar("brilho", m.x, m.y, { esc: 0.45, t: 0.25, cor: 0xffe27a, soma: true, cresce: 1.5 });
+        m.fora = true; m.sp.destroy(); if (m.i >= 0) { J.pegas.add("m" + m.i); J.moedasPegas++; if (J.moedasPegas === J.totalMoedas) this.todasAsMoedas(); } J.extra = (J.extra || 0) + (m.i < 0 ? 1 : 0); J.pontos += PONTOS.moeda; Som.tocar("moeda"); this.voar("brilho", m.x, m.y, { esc: 0.45, t: 0.25, cor: 0xffe27a, soma: true, cresce: 1.5 });
         J.total100 = (J.total100 || 0) + 1; if (J.total100 % 40 === 0 && j.vidas < 5) { j.vidas++; this.texto(j.x, j.y - 140, "+1 VIDA!", "#ff8a9a", 26); Som.tocar("item"); }
         Telas.placar();
       }
     }
     J.moedas = J.moedas.filter((m) => !m.fora);
     for (const i of J.itens) {
-      i.t += dt; i.vy = Math.min(i.vy + 1300 * dt, 700); this.mover(i, dt);
+      i.t += dt; if (this.sumiuNoBuraco(i)) this.puxar(i, 25, dt); else { i.vy = Math.min(i.vy + 1300 * dt, 700); this.mover(i, dt); }
       if (i.t > 0.3 && bate(eu, caixaDe(i))) {
         i.fora = true; i.sp.destroy(); Som.tocar("item"); this.impacto(i.x, i.y - 18, 0xffffff, 0.5);
         if (i.tipo === "laser") { j.municao += JOGADOR.tirosLaser; J.pontos += PONTOS.laser; this.texto(j.x, j.y - 130, "LASER!", "#7fe8ff", 26); }
@@ -489,6 +504,7 @@ const Jogo = {
       b.ok = true; J.ponto = { x: b.x }; J.salvo = { moedas: J.moedasPegas, pontos: J.pontos, pegas: [...J.pegas], comCaju: j.montado || !!J.cajuSolto, municao: j.municao };
       Som.tocar("bandeira"); this.texto(b.x + 20, b.y - 150, "LUGAR SALVO!", "#8dff8a", 24); this.faiscas(b.x + 20, b.y - 100, 14, 0x8dff8a);
       if (j.vidas < JOGADOR.vidas) { j.vidas++; this.texto(b.x + 20, b.y - 185, "+1 CORAÇÃO", "#ff9a9a", 22); Telas.placar(); }
+      J.salvo.vidas = j.vidas;
     }
     for (const m of J.motos) {
       m.t += dt;
@@ -596,11 +612,18 @@ const Jogo = {
   },
   fimDoChefe(c, dt) {
     c.boom = (c.boom || 0) - dt; if (c.boom <= 0 && c.t < 1.5) { c.boom = 0.16; this.impacto(c.x + sorteio(-60, 60), c.y - sorteio(20, 150), 0xffd070, 1.1); Som.tocar("caixa"); this.tremer(5); }
-    if (c.t > 1.6) { this.moedinhas(c.x, c.y - 60, 15); this.faiscas(c.x, c.y - 80, 30, 0xffe27a, 480); const p = PONTOS.chefe * (J.numero + 1); J.pontos += p; this.texto(c.x, c.y - 170, "+" + p, "#ffd84a", 36); c.sp.destroy(); c.sombra.destroy(); c.balao?.c.destroy(); J.chefe = null; J.venceu = true;
-      J.van = { x: J.mapa.fim + 220, y: CHAO, estado: "chega", t: 0, sp: por("o_van", 0, 0, PX * 1.12, 23).setFlipX(true), sb: por("sombra", 0, 0, 2.3, 9, 0.5, 0.5) }; Som.tocar("vitoria"); Telas.dica("Corra para a van!", 2); Telas.placar(); }
+    if (c.t > 1.6) { this.moedinhas(c.x, c.y - 60, 15); this.faiscas(c.x, c.y - 80, 30, 0xffe27a, 480); const p = PONTOS.chefe * (J.numero + 1); J.pontos += p; this.texto(c.x, c.y - 170, "+" + p, "#ffd84a", 36); c.sp.destroy(); c.sombra.destroy(); c.balao?.c.destroy(); J.chefe = null; J.venceu = true; J.tVitoria = 0; Som.tocar("vitoria"); Telas.placar(); }
+  },
+  chamarVan() {
+    J.van = { x: J.mapa.fim + 220, y: CHAO, estado: "chega", t: 0, sp: por("o_van", 0, 0, PX * 1.12, 23).setFlipX(true), sb: por("sombra", 0, 0, 2.3, 9, 0.5, 0.5) }; Som.tocar("buzina"); Telas.dica("Corra para a van!", 2);
   },
   passoVan(dt) {
-    const v = J.van, j = J.j; if (!v) return; v.t += dt;
+    const v = J.van, j = J.j;
+    if (!v) {                                                // a van só chega depois que as moedas do chefe foram pegas
+      if (J.venceu && !J.fim) { J.tVitoria += dt; if (J.tVitoria > 0.8 && !J.moedas.some((m) => m.solta) || J.tVitoria > 6) this.chamarVan(); }
+      return;
+    }
+    v.t += dt;
     if (v.estado === "chega") { const alvo = J.mapa.fim - 200; v.x += (alvo - v.x) * Math.min(1, 2.4 * dt); if (Math.random() < dt * 14 && v.x > alvo + 14) this.poeira(v.x + 100, CHAO, 1, 0xd8d0d8); if (j.x > v.x - 100 && v.x < alvo + 60) { v.estado = "entrou"; v.t = 0; J.fim = "van"; j.vx = 0; Som.tocar("montar"); this.poeira(j.x, j.y, 8); } }
     else if (v.t > 0.7) { v.estado = "sai"; v.sp.setFlipX(false); v.vx = (v.vx || 0) + 900 * dt; v.x += v.vx * dt; if (Math.random() < dt * 30) this.poeira(v.x - 110, CHAO, 1, 0xd8d0d8); if (v.t > 2.1 && !J.acabou) { J.acabou = true; this.vencer(); } }
   },
@@ -617,7 +640,7 @@ const Jogo = {
     if (!J) return; const j = J.j, L = this.larg, cam = S.cameras.main, m = J.mapa;
     // câmera: segue de leve e olha para a frente
     J.olha = (J.olha || 0) + ((j.dir * 70) - (J.olha || 0)) * Math.min(1, 1.6 * dt);
-    let alvo = limitar(j.x - L * 0.42 + J.olha, 0, m.fim - L); if (J.chefe || J.van) alvo = Math.max(alvo, J.arenaX ?? 0, m.fim - L - 60); if (J.van) alvo = m.fim - L;
+    let alvo = limitar(j.x - L * 0.42 + J.olha, 0, m.fim - L); if (J.chefe || J.venceu) alvo = Math.max(alvo, J.arenaX ?? 0, m.fim - L - 60); if (J.van) alvo = m.fim - L;
     J.cam += (alvo - J.cam) * Math.min(1, dt ? 7 * dt : 1);
     J.treme = Math.max(0, J.treme - 34 * dt); const tx = sorteio(-J.treme, J.treme), ty = sorteio(-J.treme, J.treme) * 0.6;
     cam.setScroll(J.cam + tx, ty);
@@ -686,7 +709,7 @@ const Jogo = {
       }
       if (chefe && e.estado === "cai") sp.setAlpha(Math.floor(t * 20) % 2 ? 0.4 : 1);
       if (e.sombra) { if (e.preso || e.estado === "voa") e.sombra.setVisible(false); else this.sombraDe(e.sombra, chefe ? { x: e.x, y: Math.min(CHAO, e.y) } : e.tipo === "drone" ? { x: e.x, y: e.y } : e, chefe ? 1.5 : 0.72); }
-      if (e.balao) { e.balao.t -= dt; const w = e.balao.w / 2 + 8; e.balao.c.setPosition(limitar(e.x, J.cam + w, J.cam + this.larg - w), Math.max(40, e.y - e.a - 34 + Math.sin(t * 5) * 2)).setScale(Math.min(1, (1.5 - e.balao.t) * 9 + 0.3)); if (e.balao.t <= 0) { e.balao.c.destroy(); e.balao = null; } }
+      if (e.balao) { e.balao.t -= dt; const w = e.balao.w / 2 + 8; e.balao.c.setPosition(limitar(e.x, J.cam + w, J.cam + this.larg - w), Math.max(40, e.y - e.a - 34 + Math.sin(t * 5) * 2)).setScale(Math.min(1, ((e.balao.dura ?? 1.5) - e.balao.t) * 9 + 0.3)); if (e.balao.t <= 0) { e.balao.c.destroy(); e.balao = null; } }
     }
   },
   desenharCoisas(dt) {

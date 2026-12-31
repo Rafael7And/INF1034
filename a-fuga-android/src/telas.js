@@ -11,8 +11,8 @@ const Telas = {
     if (nome === "fases") this.fases(); if (nome === "loja") this.loja();
     const b = nome && $("tela-" + nome).querySelector("button.forte"); if (b && !document.body.classList.contains("com-toque")) b.focus();
   },
-  jogar(n, volta) {
-    Som.ligar(); this.faseEscolhida = n; this.pausado = false; CajuCor.preparar(Salvar.dados.cor); this.abrir(null); Jogo.comecar(n, volta);
+  jogar(n, volta, vidas) {
+    Som.ligar(); this.faseEscolhida = n; this.pausado = false; CajuCor.preparar(Salvar.dados.cor); this.abrir(null); Jogo.comecar(n, volta, vidas);
     if (!volta) { this.dica(`Fase ${n + 1}: ${FASES[n].nome}`, 2.4); if (n === 0 && !Salvar.dados.viuDica) { Salvar.dados.viuDica = true; Salvar.gravar(); setTimeout(() => this.dica(document.body.classList.contains("com-toque") ? "Soco quebra caixas. Encoste no ovo!" : "Setas andam, Espaço pula, Z ataca, X usa o poder", 4), 2700); } }
   },
   dica(t, s = 3) { if (this.atual) return; const d = $("dica"); d.textContent = t; d.classList.remove("sai"); d.hidden = false; clearTimeout(this.relogioDica); this.relogioDica = setTimeout(() => d.classList.add("sai"), s * 1000); },
@@ -21,7 +21,7 @@ const Telas = {
     if (!J) return; const j = J.j, v = $("vidas"), n = Math.max(JOGADOR.vidas, j.vidas);
     if (v.children.length !== n) v.innerHTML = '<img src="arte/objetos/vida.png" alt="">'.repeat(n);
     [...v.children].forEach((c, i) => c.classList.toggle("vazio", i >= j.vidas)); v.setAttribute("aria-label", j.vidas + " vidas");
-    $("moedas").textContent = J.moedasPegas + (J.extra || 0); $("pontos").textContent = J.pontos;
+    $("moedas").textContent = `${J.moedasPegas}/${J.totalMoedas}` + (J.extra ? ` +${J.extra}` : ""); $("pontos").textContent = J.pontos;
     $("arma").hidden = !j.municao; $("municao").textContent = j.municao;
     const c = J.chefe; $("chefe").hidden = !c; if (c) { $("nome-chefe").textContent = c.nome; $("vida-chefe").style.width = (100 * c.vida) / c.vidaMax + "%"; }
     const bA = document.querySelector('[data-acao="ataque"]'), bP = document.querySelector('[data-acao="poder"]');
@@ -72,7 +72,11 @@ const Telas = {
     $("pontos-vitoria").textContent = `${r.pontos} pontos${r.recorde ? " (recorde!)" : ""}, ${r.ganhou} moedas, tempo ${m}:${s}`;
     $("botao-proxima").hidden = ultima; this.abrir("vitoria");
   },
-  opcoes() { for (const o of ["som", "musica"]) document.querySelectorAll(`[data-opcao=${o}]`).forEach((b) => { b.setAttribute("aria-pressed", Salvar.dados[o]); b.textContent = (o === "som" ? "Som: " : "Música: ") + (Salvar.dados[o] ? "ligado" : "desligado").replace(/o$/, o === "som" ? "o" : "a"); }); },
+  opcoes() {
+    const d = Salvar.dados, nomes = { som: ["Som: ligado", "Som: desligado"], musica: ["Música: ligada", "Música: desligada"], botoes: ["Botões: ligados", "Botões: desligados"] };
+    for (const o in nomes) document.querySelectorAll(`[data-opcao=${o}]`).forEach((b) => { b.setAttribute("aria-pressed", d[o]); b.textContent = nomes[o][d[o] ? 0 : 1]; });
+    document.body.classList.toggle("sem-botoes", !d.botoes);   // no computador dá para esconder os botões da tela
+  },
 
   iniciar() {
     document.addEventListener("click", (e) => {
@@ -86,7 +90,7 @@ const Telas = {
         case "botao-pausa": case "botao-continuar": this.alternarPausa(); break;
         case "botao-recomecar": this.jogar(this.faseEscolhida); break;
         case "botao-tentar": this.jogar(this.faseEscolhida, Jogo.volta()); break;
-        case "botao-proxima": Loja.mostrarAnuncio("entre-fases").finally(() => this.jogar(this.faseEscolhida + 1)); break;
+        case "botao-proxima": Loja.mostrarAnuncio("entre-fases").finally(() => this.jogar(this.faseEscolhida + 1, null, J?.j.vidas)); break;
         case "botao-de-novo": this.jogar(this.faseEscolhida); break;
       }
     });

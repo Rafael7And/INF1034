@@ -3,7 +3,7 @@ const {abrir}=require('./navegador.js');(async()=>{const f=+process.argv[2],mont
 const r=await p.evaluate(({f,mont})=>{window.semRelogio=true;Telas.jogar(f);const ruim={},t0=performance.now();let danos=0,quedas=0;const dn=Jogo.dano.bind(Jogo),cb=Jogo.caiuNoBuraco.bind(Jogo);
  const onde=()=>[...J.mapa.marcos].reverse().find(m=>m.x<=J.j.x)?.nome;
  Jogo.dano=(x,s)=>{const j=J.j;if(j.inv>0||j.turbo>0)return;danos++;ruim[onde()+':dano']=(ruim[onde()+':dano']||0)+1;const v=j.montado;dn(x,s);if(J&&!J.fim)J.j.vidas=3;};
- Jogo.caiuNoBuraco=()=>{quedas++;ruim[onde()+':queda']=(ruim[onde()+':queda']||0)+1;J.j.vidas=5;cb();J.j.vidas=3;};
+ Jogo.caiuNoBuraco=()=>{quedas++;ruim[onde()+':queda']=(ruim[onde()+':queda']||0)+1;J.j.vidas=5;cb();J.j.vidas=3;J.j.x-=(quedas*17)%60;};
  let pul=0,parado=0,ux=0,tempoFase=0,tent=0,recuo=0;const S0=Controles.seguro={esq:false,dir:false,baixo:false,pulo:false};
  const passos=120*420;let i=0;
  for(;i<passos&&J&&!J.acabou;i++){const j=J.j;if(mont&&!j.montado&&j.inv<=0&&!J.fim){j.montado=true}

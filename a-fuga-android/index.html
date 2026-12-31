@@ -20,8 +20,8 @@
 <div id="dica" role="status" hidden></div>
 
 <div id="toque" hidden>
-  <div class="mao esq"><span data-acao="esq" role="button" aria-label="Esquerda"></span><span data-acao="baixo" role="button" aria-label="Agachar"></span><span data-acao="dir" role="button" aria-label="Direita"></span></div>
-  <div class="mao dir"><span data-acao="poder" data-icone="fogo" role="button" aria-label="Poder" hidden><b></b></span><span data-acao="ataque" data-icone="soco" role="button" aria-label="Soco"></span><span data-acao="pulo" role="button" aria-label="Pular"></span></div>
+  <div class="mao esq"><span data-acao="esq" data-tecla="←" role="button" aria-label="Esquerda"></span><span data-acao="baixo" data-tecla="↓" role="button" aria-label="Agachar"></span><span data-acao="dir" data-tecla="→" role="button" aria-label="Direita"></span></div>
+  <div class="mao dir"><span data-acao="poder" data-tecla="X" data-icone="fogo" role="button" aria-label="Poder" hidden><b></b></span><span data-acao="ataque" data-tecla="Z" data-icone="soco" role="button" aria-label="Soco"></span><span data-acao="pulo" data-tecla="Espaço" role="button" aria-label="Pular"></span></div>
 </div>
 
 <section class="tela" id="tela-carga"><h1 class="logo">A FUGA</h1><div class="tubo"><i id="barra-carga"></i></div><p id="aviso-carga">Carregando…</p></section>
@@ -32,7 +32,7 @@
     <button class="forte" id="botao-jogar">Jogar</button>
     <button data-vai="fases">Escolher fase</button>
     <button data-vai="loja">Loja do Caju</button>
-    <div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button></div>
+    <div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button><button class="leve so-computador" data-opcao="botoes"></button></div>
   </div>
 </section>
 
@@ -40,7 +40,7 @@
 
 <section class="tela" id="tela-loja" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Loja do Caju</h2><span class="cofre"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="cofre">0</b></span></header><p>Junte moedas nas fases e troque a cor do Caju.</p><div id="lista-cores"></div></section>
 
-<section class="tela escura" id="tela-pausa" hidden><div class="menu"><h2>Pausa</h2><button class="forte" id="botao-continuar">Continuar</button><button id="botao-recomecar">Recomeçar a fase</button><button data-vai="inicio">Sair para o menu</button><div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button></div></div></section>
+<section class="tela escura" id="tela-pausa" hidden><div class="menu"><h2>Pausa</h2><button class="forte" id="botao-continuar">Continuar</button><button id="botao-recomecar">Recomeçar a fase</button><button data-vai="inicio">Sair para o menu</button><div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button><button class="leve so-computador" data-opcao="botoes"></button></div></div></section>
 
 <section class="tela escura" id="tela-preso" hidden><div class="menu"><h2 class="ruim">FOI PRESO!</h2><p id="texto-preso"></p><button class="forte" id="botao-tentar">Fugir de novo</button><button data-vai="inicio">Sair para o menu</button></div></section>
 

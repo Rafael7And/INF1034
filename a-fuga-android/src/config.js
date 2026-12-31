@@ -29,9 +29,9 @@ const FOLHAS = {
 
 // l/a = largura e altura da área de colisão
 const TIPOS = {
-  sapo:        { folha: "sapo_toga",   l: 54, a: 88,  vida: 1, vel: 55,  recarga: 2.5, falas: ["Objeção!", "Silêncio no tribunal!", "Está em sigilo!"] },
+  sapo:        { folha: "sapo_toga",   l: 54, a: 88,  vida: 1, vel: 55,  recarga: 2.5, falas: ["Objeção!", "Silêncio no tribunal!", "Está em sigilo!", "Data venia!", "Indeferido!", "Ordem na lagoa!", "Croac! Próximo caso!"] },
   burocrata:   { folha: "burocrata",   l: 44, a: 98,  vida: 1, vel: 90,  recarga: 2.6, falas: ["Cadê o protocolo?", "Falta um carimbo!", "Preencha o formulário!"] },
-  cartazista:  { folha: "cartazista",  l: 48, a: 132, vida: 2, vel: 80,  recarga: 2.2, falas: ["Fora daqui!", "Acorda, Brasil!", "Vem pra rua!"] },
+  cartazista:  { folha: "cartazista",  l: 48, a: 132, vida: 1, vel: 80,  recarga: 2.2, falas: ["Fora daqui!", "Acorda, Brasil!", "Vem pra rua!"] },
   panfleteiro: { folha: "panfleteiro", l: 46, a: 100, vida: 1, vel: 70,  recarga: 2.8, falas: ["Olha o panfleto!", "Leva dois!", "É de graça!"] },
   drone:       { l: 74, a: 44, vida: 1, vel: 95, recarga: 2.3, falas: [] },
   patriota:    { folha: "patriota",    l: 46, a: 110, vida: 1, vel: 200, falas: [] },

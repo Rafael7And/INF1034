@@ -18,6 +18,7 @@ FASES.forEach((f, n) => {
   const chao = nos.filter((o) => o.chao && !ok.has(o)); const soltas = nos.filter((o) => !o.chao && !ok.has(o));
   const mola = (o) => m.coisas.some((t) => t.letra === "T" && Math.abs(t.x - o.a) < 700);   // essas se alcançam pelo guarda-sol
   for (const o of [...chao, ...soltas.filter((o) => !mola(o))]) { ruins++; console.log(`fase ${n + 1}: não alcança x=${o.a} (${[...m.marcos].reverse().find((k) => k.x <= o.a + 1).nome}) ${o.chao ? "CHÃO" : "plataforma"}`); }
+  for (const o of m.coisas.filter((o) => "BVL".includes(o.letra))) if (m.buracos.some((b) => o.x + TAM > b.x1 && o.x < b.x2)) { ruins++; console.log(`fase ${n + 1}: caixa em cima de buraco x=${o.x}`); }
   for (const k of f.pedacos) { const p = c.X && vm.runInContext(`PEDACOS[${JSON.stringify(k)}]`, c); if (!p) throw Error("pedaço não existe: " + k); }
   console.log(`fase ${n + 1}: ${m.colunas} colunas, ${m.buracos.length} buracos, ${m.coisas.filter((o) => "SEMPd".includes(o.letra)).length} inimigos, ${m.coisas.filter((o) => o.letra === "C").length} moedas`);
 });
