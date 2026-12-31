@@ -681,6 +681,7 @@ const Jogo = {
     }
   },
   desenharCoisas(dt) {
+    Telas.poder();
     const t = J.t, cam = J.cam, L = this.larg, ve = (x) => x > cam - 120 && x < cam + L + 120;
     const q = Math.floor(t * 9) % 4; for (const m of J.moedas) { const v = ve(m.x); m.sp.setVisible(v); if (v) m.sp.setTexture("o_moeda" + q).setPosition(m.x, m.y + (m.solta ? 0 : Math.sin(t * 3 + m.x * 0.02) * 4)).setAlpha(m.solta && m.t > 5.5 && Math.floor(t * 10) % 2 ? 0.3 : 1); }
     for (const i of J.itens) i.sp.setPosition(i.x, i.y - 4 + Math.sin(t * 5) * 4);

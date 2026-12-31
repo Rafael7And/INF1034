@@ -29,6 +29,17 @@ const Telas = {
     const fogo = j.montado && j.fogo > 0; bP.hidden = !fogo && !j.municao; bP.dataset.icone = fogo ? "fogo" : "laser"; bP.querySelector("b").textContent = fogo ? j.fogo : j.municao || "";
   },
 
+  // mostra o poder do Caju: bolas de fogo que sobram, ou quanto tempo falta para o poder acabar
+  poder() {
+    const j = J.j, d = $("poder"), qual = j.montado ? j.poder : null, k = qual === "fogo" ? qual + j.fogo : qual;
+    if (d.dataset.k !== String(k)) {
+      d.dataset.k = k; d.hidden = !qual;
+      if (qual === "fogo") { d.innerHTML = [1, 2, 3].map((i) => `<img src="arte/objetos/fogo0.png" alt="" class="${i > j.fogo ? "vazio" : ""}">`).join(""); d.setAttribute("aria-label", j.fogo + " bolas de fogo"); }
+      else if (qual) { d.innerHTML = `<b>${{ escudo: "ESCUDO", turbo: "TURBO", helice: "PULO NO AR" }[qual]}</b>${qual === "escudo" ? "" : '<span class="tubo"><i></i></span>'}`; d.removeAttribute("aria-label"); }
+    }
+    const barra = qual && d.querySelector("i"); if (barra) barra.style.width = (100 * (qual === "turbo" ? j.turbo / 5 : j.helice / 12)).toFixed(0) + "%";
+  },
+
   alternarPausa() {
     if (!Jogo.jogando || J?.fim || (this.atual && this.atual !== "pausa")) return;
     this.pausado = !this.pausado; this.abrir(this.pausado ? "pausa" : null); Som.pausar(this.pausado); if (!this.pausado) this.placar();
