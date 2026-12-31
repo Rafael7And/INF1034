@@ -46,7 +46,7 @@ const Telas = {
       return `<button class="cor ${usa ? "usa" : ""}" data-cor="${id}" ${!tem && d.moedas < c.preco ? "disabled" : ""}><canvas width="236" height="190" data-pele="${id}"></canvas><strong>${c.nome}</strong><small>${usa ? "Em uso" : tem ? "Usar" : c.preco + " moedas"}</small></button>`; }).join("");
     document.querySelectorAll("[data-pele]").forEach((cv) => { const id = cv.dataset.pele; CajuCor.preparar(id); cv.getContext("2d").drawImage(S.textures.get("c_parado" + (id === "brasil" ? "" : "@" + id)).getSourceImage(), 0, 0); });
   },
-  mostrarPreso() { $("texto-preso").textContent = J.ponto ? "Você volta da última bandeira." : "Você volta do começo da fase."; this.abrir("preso"); },
+  mostrarPreso() { $("texto-preso").textContent = J.ponto ? "Seus corações acabaram. Você volta da última bandeira." : "Seus corações acabaram. Você volta do começo da fase."; this.abrir("preso"); },
   mostrarVitoria(r) {
     const ultima = r.n === FASES.length - 1; $("titulo-vitoria").textContent = ultima ? "VOCÊ ESCAPOU!" : "FASE CONCLUÍDA!";
     $("estrelas-vitoria").innerHTML = r.est.map((s, i) => `<i class="${s ? "sim" : ""}" style="animation-delay:${0.2 + i * 0.25}s"></i>`).join("");

@@ -473,7 +473,7 @@ const Jogo = {
     for (const b of J.bandeiras) if (!b.ok && j.x > b.x - 10 && !J.fim) {
       b.ok = true; J.ponto = { x: b.x }; J.salvo = { moedas: J.moedasPegas, pontos: J.pontos, pegas: [...J.pegas], comCaju: j.montado || !!J.cajuSolto, municao: j.municao };
       Som.tocar("bandeira"); this.texto(b.x + 20, b.y - 150, "LUGAR SALVO!", "#8dff8a", 24); this.faiscas(b.x + 20, b.y - 100, 14, 0x8dff8a);
-      if (j.vidas < JOGADOR.vidas) { j.vidas++; Telas.placar(); }
+      if (j.vidas < JOGADOR.vidas) { j.vidas++; this.texto(b.x + 20, b.y - 185, "+1 CORAÇÃO", "#ff9a9a", 22); Telas.placar(); }
     }
     for (const m of J.motos) {
       m.t += dt;
@@ -675,7 +675,6 @@ const Jogo = {
     for (const m of J.molas) {                               // brilho e seta avisam que dá para pular em cima
       const p = Math.sin(t * 5); m.sp.setTexture(m.t > 0.08 ? "o_trampolim_baixo" : "o_trampolim");
       m.luz.setAlpha(0.72 + p * 0.25).setScale(1.6 + p * 0.12); m.seta.setY(m.y - 82 - Math.abs(p) * 12).setVisible(m.t <= 0);
-      if (!Salvar.dados.viuMola && Math.abs(m.x - J.j.x) < 330) { Salvar.dados.viuMola = true; Salvar.gravar(); Telas.dica("Pule em cima do guarda-sol rosa para voar alto!", 4); }
     }
     for (const b of J.bandeiras) if (b.ok) b.sp.setTexture("o_bandeira_ok" + (Math.floor(t * 7) % 4));
     for (const m of J.motos) if (m.estado === "vem") { m.sp.setPosition(m.x, m.y + 2 + Math.sin(t * 40) * 1.4).setRotation(0.02 * Math.sin(t * 17)); m.sb.setPosition(m.x, CHAO + 1); }
