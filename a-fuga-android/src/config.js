@@ -13,6 +13,12 @@ const JOGADOR = {
   lingua: 0.17, alcanceLingua: 250,   // tempo de ida e distância da linguada
   tirosLaser: 8,
 };
+const CHEFE = {
+  ritmo: 0.82,                  // velocidade dos ataques (1 = como era na primeira versão)
+  bravo: 1.2,                   // quanto acelera quando perde metade da vida
+  descanso: 1.5,                // segundos parado depois de atacar: a hora de bater nele
+  ajuda: 0.12,                  // a cada vez que a pessoa é presa, ele começa com menos vida (até 3 vezes)
+};
 const PONTOS = { sapo: 30, burocrata: 10, cartazista: 20, panfleteiro: 20, drone: 30, patriota: 22, laser: 22, moeda: 5, chefe: 1000 };
 
 // tamanho dos quadros de animação (sai do ferramentas/preparar_artes.py)
@@ -31,27 +37,36 @@ const TIPOS = {
   patriota:    { folha: "patriota",    l: 46, a: 110, vida: 1, vel: 200, falas: [] },
 };
 
+// o que vai escrito nas plaquinhas (o \n pula de linha) e onde fica a placa em cada quadro da folha: x, y, largura, altura, inclinação
+const PLACAS = {
+  patriota: { cor: "#0c6b34", frases: ["EU\nAUTORIZO!", "ANISTIA\nJÁ!", "VAI,\nCAJU!"],
+    lugar: [[245, 53, 90, 57, 0.14], [250, 55, 90, 56, 0.14], [245, 54, 91, 56, 0.14], [205, 37, 82, 47, -0.31], [311, 120, 77, 56, 0.14], [249, 51, 92, 58, 0.15]] },
+  cartazista: { cor: "#8a1c14", frases: ["GOLPE\nNÃO!", "SEM\nANISTIA!", "NÃO SÃO APENAS\n20 CENTAVOS!", "VEM PRA\nRUA!"],
+    lugar: [[166, 40, 130, 52, 0], [171, 40, 130, 52, 0], [164, 40, 129, 52, 0], [102, 70, 103, 49, -0.5], [261, 94, 108, 53, 0], [166, 41, 128, 51, 0]] },
+};
+
 // o que o Caju ganha quando engole cada um
 const PODER_DO = { sapo: "fogo", burocrata: "escudo", cartazista: "turbo", panfleteiro: "turbo", drone: "helice" };
 const NOME_PODER = { fogo: "BOLA DE FOGO!", escudo: "ESCUDO!", turbo: "TURBO!", helice: "PULO NO AR!" };
 
+// chefe.vida = quantos golpes ele aguenta (pisar na cabeça vale 2)
 // dif = dificuldade: multiplica a velocidade e a pressa dos inimigos
 const FASES = [
-  { nome: "Calçadão de Copacabana", cidade: "Rio de Janeiro", dif: 1, buraco: "rua", barra: "madeira", cai: "coco", clima: "mar", tom: 0,
-    pedacos: ["inicio", "ovo", "primeiroSapo", "cocos", "buracos", "caixas", "guardaSol", "bandeira", "escada", "praia", "cocos2", "pontes", "bandeira", "feira", "guardaSol2", "corredor", "final"],
-    chefe: { nome: "GENERAL RACHADINHA", folha: "megafone", altura: 170, l: 90, a: 150, vida: 12, tiro: "BLÁ!", ataques: ["tiro", "salto", "tiro", "investida"], falas: ["ATENÇÃO, POVO!", "EU FALO MAIS ALTO!", "ISSO É UM ABSURDO!"] } },
-  { nome: "Ruas de São Paulo", cidade: "São Paulo", dif: 1.12, buraco: "rua", barra: "concreto", cai: "vaso", clima: "sol", tom: 2,
-    pedacos: ["inicio2", "motoqueiro", "vasos", "ovo", "telhado", "buracos2", "cartazes", "bandeira", "elevador", "motoqueiro2", "caixas2", "drones", "bandeira", "telhado2", "quebra", "vasos2", "passeata", "final"],
-    chefe: { nome: "FISCAL DO PEDÁGIO", folha: "fiscal", altura: 176, l: 90, a: 156, vida: 16, tiro: "TAXA!", ataques: ["leque", "investida", "tiro", "chuva"], cai: "pedra", falas: ["Cadê o comprovante?", "Taxa extra!", "Volte amanhã."] } },
-  { nome: "Madrugada na cidade", cidade: "São Paulo", dif: 1.24, buraco: "rua_n", barra: "concreto", cai: "vaso", clima: "chuva", tom: -3,
-    pedacos: ["inicio3", "drones", "quebra", "ovo", "motoqueiro2", "elevador2", "tribunal", "bandeira", "telhado2", "vasos2", "pontes2", "cartazes2", "bandeira", "ovo2", "quebra2", "motoqueiro3", "drones2", "passeata", "final"],
-    chefe: { nome: "SAPO-MOR", folha: "sapo_toga", altura: 190, l: 110, a: 160, vida: 20, tiro: "CROAC!", ataques: ["salto", "salto", "leque", "chuva"], cai: "esfera", falas: ["EU ENGULO VOCÊ!", "CROAC! ORDEM!", "SESSÃO SECRETA!"] } },
-  { nome: "Estrada do Paraná", cidade: "Paraná", dif: 1.36, buraco: "terra", barra: "tronco", cai: "pinha", clima: "folhas", tom: 5,
-    pedacos: ["inicio2", "troncos", "pinhas", "ovo", "buracos3", "quebra2", "tribunal", "bandeira", "troncos2", "cartazes2", "elevador2", "drones2", "bandeira", "ovo2", "pontes2", "escada2", "quebra3", "passeata2", "final"],
-    chefe: { nome: "REI DO PANFLETO", folha: "panfleteiro", altura: 176, l: 84, a: 154, vida: 24, tiro: "LEIA!", ataques: ["leque", "chuva", "investida", "leque"], cai: "pinha", falas: ["LEVA MIL!", "PAPEL NÃO FALTA!", "SÓ MAIS UM!"] } },
-  { nome: "Fronteira da Argentina", cidade: "Foz do Iguaçu", dif: 1.5, buraco: "terra_n", barra: "pedra", cai: "pedra", clima: "vagalumes", tom: -5,
-    pedacos: ["inicio3", "tribunal", "quebra2", "ovo", "troncos2", "drones2", "buracos3", "passeata", "bandeira", "elevador3", "cartazes2", "quebra3", "pontes2", "bandeira", "ovo2", "tribunal2", "troncos3", "drones3", "bandeira", "passeata2", "quebra4", "final"],
-    chefe: { nome: "JUIZ DA TOGA CABEÇA DE OVO", folha: "juiz", altura: 180, l: 96, a: 156, vida: 28, tiro: "FAKE!", ataques: ["salto", "tiro", "chuva", "investida", "leque"], cai: "esfera", falas: ["FAKE NEWS!", "ESTADO DEMOCRÁTICO!", "JURISDIQUÊS!"] } },
+  { nome: "Calçadão de Copacabana", cidade: "Rio de Janeiro", obra: "BURACOS DO RIO", dif: 1, buraco: "rua", barra: "madeira", cai: "coco", clima: "mar", tom: 0,
+    pedacos: ["inicio", "ovo", "primeiroSapo", "bandeira", "cocos", "buracos", "caixas", "guardaSol", "bandeira", "escada", "praia", "cocos2", "pontes", "bandeira", "feira", "guardaSol2", "corredor", "bandeira", "final"],
+    chefe: { nome: "GENERAL RACHADINHA", folha: "megafone", altura: 170, l: 90, a: 150, vida: 6, tiro: "BLÁ!", ataques: ["tiro", "salto", "tiro", "investida"], falas: ["ATENÇÃO, POVO!", "EU FALO MAIS ALTO!", "ISSO É UM ABSURDO!"] } },
+  { nome: "Ruas de São Paulo", cidade: "São Paulo", obra: "BURACOS DE SAMPA", dif: 1.12, buraco: "rua", barra: "concreto", cai: "vaso", clima: "sol", tom: 2,
+    pedacos: ["inicio2", "motoqueiro", "vasos", "ovo", "bandeira", "telhado", "buracos2", "cartazes", "bandeira", "elevador", "motoqueiro2", "caixas2", "drones", "bandeira", "telhado2", "quebra", "vasos2", "passeata", "bandeira", "final"],
+    chefe: { nome: "FISCAL DO PEDÁGIO", folha: "fiscal", altura: 176, l: 90, a: 156, vida: 11, tiro: "TAXA!", ataques: ["leque", "investida", "tiro", "chuva"], cai: "pedra", falas: ["Cadê o comprovante?", "Taxa extra!", "Volte amanhã."] } },
+  { nome: "Madrugada na cidade", cidade: "São Paulo", obra: "BURACOS DE SAMPA", dif: 1.24, buraco: "rua_n", barra: "concreto", cai: "vaso", clima: "chuva", tom: -3,
+    pedacos: ["inicio3", "drones", "quebra", "ovo", "bandeira", "motoqueiro2", "elevador2", "tribunal", "bandeira", "telhado2", "vasos2", "pontes2", "cartazes2", "bandeira", "ovo2", "quebra2", "motoqueiro3", "drones2", "passeata", "bandeira", "final"],
+    chefe: { nome: "SAPO-MOR", folha: "sapo_toga", altura: 190, l: 110, a: 160, vida: 14, tiro: "CROAC!", ataques: ["salto", "salto", "leque", "chuva"], cai: "esfera", falas: ["EU ENGULO VOCÊ!", "CROAC! ORDEM!", "SESSÃO SECRETA!"] } },
+  { nome: "Estrada do Paraná", cidade: "Paraná", obra: "BURACOS DO PARANÁ", dif: 1.36, buraco: "terra", barra: "tronco", cai: "pinha", clima: "folhas", tom: 5,
+    pedacos: ["inicio2", "troncos", "pinhas", "ovo", "bandeira", "buracos3", "quebra2", "tribunal", "bandeira", "troncos2", "cartazes2", "elevador2", "drones2", "bandeira", "ovo2", "pontes2", "escada2", "quebra3", "passeata2", "bandeira", "final"],
+    chefe: { nome: "REI DO PANFLETO", folha: "panfleteiro", altura: 176, l: 84, a: 154, vida: 17, tiro: "LEIA!", ataques: ["leque", "chuva", "investida", "leque"], cai: "pinha", falas: ["LEVA MIL!", "PAPEL NÃO FALTA!", "SÓ MAIS UM!"] } },
+  { nome: "Fronteira da Argentina", cidade: "Foz do Iguaçu", obra: "BURACOS DA FRONTEIRA", dif: 1.5, buraco: "terra_n", barra: "pedra", cai: "pedra", clima: "vagalumes", tom: -5,
+    pedacos: ["inicio3", "tribunal", "quebra2", "ovo", "bandeira", "troncos2", "drones2", "buracos3", "passeata", "bandeira", "elevador3", "cartazes2", "quebra3", "pontes2", "bandeira", "ovo2", "tribunal2", "troncos3", "drones3", "bandeira", "passeata2", "quebra4", "bandeira", "final"],
+    chefe: { nome: "JUIZ DA TOGA CABEÇA DE OVO", folha: "juiz", altura: 180, l: 96, a: 156, vida: 21, tiro: "FAKE!", ataques: ["salto", "tiro", "chuva", "investida", "leque"], cai: "esfera", falas: ["FAKE NEWS!", "ESTADO DEMOCRÁTICO!", "JURISDIQUÊS!"] } },
 ];
 
 // cores do Caju à venda na loja (com moedas do jogo): [corpo, sombra do corpo, crista], do escuro ao claro

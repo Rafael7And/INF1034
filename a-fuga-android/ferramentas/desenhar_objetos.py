@@ -12,6 +12,7 @@ BARRO = [(90, 30, 18), (130, 48, 28), (170, 72, 40), (204, 102, 58), (232, 142, 
 PEDRA = [(48, 48, 62), (72, 74, 92), (100, 104, 124), (134, 140, 160), (172, 178, 196), (216, 222, 234)]
 METAL = [(34, 40, 56), (56, 66, 88), (90, 104, 130), (134, 150, 176), (184, 198, 216), (236, 242, 250)]
 VERM = [(92, 10, 20), (136, 18, 28), (184, 32, 38), (224, 56, 52), (248, 104, 88), (255, 176, 156)]
+ROSA = [(104, 8, 74), (154, 16, 104), (208, 30, 136), (244, 62, 164), (255, 122, 198), (255, 194, 230)]
 AZUL = [(14, 34, 92), (22, 58, 138), (34, 92, 186), (58, 136, 224), (110, 186, 248), (190, 232, 255)]
 FOGO = [(178, 34, 12), (222, 70, 16), (246, 118, 26), (255, 172, 44), (255, 220, 96), (255, 250, 210)]
 MADEIRA = [(62, 32, 16), (92, 50, 24), (126, 74, 36), (160, 102, 54), (194, 136, 80), (226, 176, 118)]
@@ -171,15 +172,50 @@ def bandeira(ok, q=0):
 
 
 def guarda_sol(baixo=False):
-    """trampolim da fase 1: o guarda-sol da praia"""
+    """trampolim da fase 1: guarda-sol rosa e amarelo com mola no pé (os da paisagem têm outras cores)"""
     t = Tela(150, 104)
     y = 14 if baixo else 0
     t.pintar(t.poli([(72, 40), (78, 40), (78, 103), (72, 103)], False), METAL, 4)
+    passo = 6 if baixo else 9
+    for k in range(4):                                       # a mola
+        q = 99 - k * passo; t.pintar(t.tubo([(60, q), (90, q - passo * .6)], [3.2, 3.2]), OURO, 4)
     m = t.poli([(4, 50 + y, 1), (20, 26 + y), (48, 9 + y), (75, 4 + y), (102, 9 + y), (130, 26 + y), (146, 50 + y, 1), (128, 45 + y), (111, 52 + y), (93, 45 + y), (75, 52 + y), (57, 45 + y), (39, 52 + y), (22, 45 + y)])
-    t.pintar(m, VERM, 26)
+    t.pintar(m, ROSA, 26)
     for a, b, c in ((22, 57, 0), (93, 128, 0)):
-        t.pintar(t.poli([(75, 2 + y), ((75 + a) / 2 + (-9 if a < 75 else -1), 15 + y), (a, 54 + y), (b, 54 + y), ((75 + b) / 2 + (-4 if a < 75 else 4), 15 + y)], False), OSSO, 14, 0, dentro=m)
+        t.pintar(t.poli([(75, 2 + y), ((75 + a) / 2 + (-9 if a < 75 else -1), 15 + y), (a, 54 + y), (b, 54 + y), ((75 + b) / 2 + (-4 if a < 75 else 4), 15 + y)], False), OURO[1:] + OURO[5:], 14, 0, dentro=m)
     t.pintar(t.poli(el(75, 4 + y, 4, 4)), OURO, 4)
+    return img(t)
+
+
+def cone():
+    t = Tela(56, 66)
+    t.pintar(t.poli([(5, 54), (51, 54), (53, 62), (3, 62)], False), FOGO[:5] + FOGO[3:4], 7)
+    m = t.pintar(t.poli([(24, 5), (32, 5), (45, 55), (11, 55)], False), FOGO[:5] + FOGO[4:5], 14)
+    for y in (18, 36):
+        t.pintar(t.poli([(0, y), (56, y), (56, y + 9), (0, y + 9)], False), OSSO[1:] + OSSO[5:], 12, 0, dentro=m)
+    return img(t)
+
+
+def placa():
+    """placa de obra; o jogo escreve o texto por cima"""
+    t = Tela(180, 124)
+    for x in (30, 144):
+        t.pintar(t.poli([(x, 60), (x + 7, 60), (x + 7, 120), (x, 120)], False), METAL, 5)
+        t.pintar(t.poli([(x - 9, 115), (x + 16, 115), (x + 16, 121), (x - 9, 121)], False), METAL, 4)
+    m = t.pintar(t.poli([(6, 22), (174, 22), (174, 86), (6, 86)], False), OURO[1:] + OURO[4:5], 7)
+    for y0, y1 in ((22, 32), (76, 86)):                      # faixas pretas e amarelas
+        for x in range(-6, 180, 20):
+            t.pintar(t.poli([(x + 8, y0), (x + 18, y0), (x + 10, y1), (x, y1)], False), SAPATO[1:5] + SAPATO[3:5], 9, 0, dentro=m)
+    for x in (24, 156):                                      # lâmpadas
+        t.pintar(t.poli([(x - 7, 17), (x + 7, 17), (x + 7, 22), (x - 7, 22)], False), METAL, 4)
+        t.pintar(t.poli(el(x, 11, 7, 7)), FOGO, 7)
+    return img(t)
+
+
+def pa():
+    t = Tela(34, 96)
+    t.pintar(t.tubo([(17, 34), (17, 92)], [2.6, 2.6]), MADEIRA, 4)
+    t.pintar(t.poli([(7, 12, 1), (17, 4), (27, 12, 1), (27, 30), (21, 38), (13, 38), (7, 30)]), METAL, 9)
     return img(t)
 
 
@@ -302,6 +338,7 @@ def principal():
     for n in ("madeira", "concreto", "tronco", "pedra"):
         salvar(barra(258 if n == "madeira" else 252, n), "objetos", f"barra_{n}.png")
     salvar(moto(), "objetos", "moto.png")
+    salvar(cone(), "objetos", "cone.png"); salvar(placa(), "objetos", "placa.png"); salvar(pa(), "objetos", "pa.png")
 
 
 if __name__ == "__main__":

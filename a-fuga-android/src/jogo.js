@@ -28,7 +28,7 @@ const Jogo = {
     for (const n of NOMES_CAJU) c.load.image("c_" + n, `caju/${n}.png`);
     for (const n in FOLHAS) c.load.spritesheet("g_" + n, `gente/${n}.png`, { frameWidth: FOLHAS[n][0], frameHeight: FOLHAS[n][1] });
     for (const n of ["moeda0", "moeda1", "moeda2", "moeda3", "ovo", "ovo_racha", "lingua_ponta", "lingua_meio", "coco", "vaso", "pinha", "pedra", "van", "fogo0", "fogo1", "papel0", "papel1", "drone0", "drone1",
-      "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "moto", "vida", "laser", "caixa", "esfera"]) c.load.image("o_" + n, `objetos/${n}.png`);
+      "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "cone", "placa", "pa", "moto", "vida", "laser", "caixa", "esfera"]) c.load.image("o_" + n, `objetos/${n}.png`);
     for (const t of ["rua", "rua_n", "terra", "terra_n"]) for (const n of [2, 3, 4]) c.load.image(`o_buraco_${t}${n}`, `objetos/buraco_${t}${n}.png`);
     c.load.image("frente", "fundos/frente.png");
     for (let f = 1; f <= 5; f++) for (let i = 0; i < 8; i++) c.load.image(`f${f}_${i}`, `fundos/f${f}_${i}.jpg`);
@@ -39,6 +39,7 @@ const Jogo = {
     const nova = (n, w, h, f) => { if (c.textures.exists(n)) return; const t = c.textures.createCanvas(n, w, h); f(t.getContext()); t.refresh(); };
     nova("ponto", 8, 8, (x) => { x.fillStyle = "#fff"; x.fillRect(0, 0, 8, 8); });
     nova("pilar", 14, 64, (x) => { for (const [cor, a, l] of [["#1a1022", 0, 14], ["#fff", 2, 10], ["#ddd", 4, 8], ["#a9a9b4", 8, 4]]) { x.fillStyle = cor; x.fillRect(a, 0, l, 64); } });
+    nova("seta", 44, 50, (x) => { for (const [cor, e] of [["#1a1022", 9], ["#ffd84a", 3]]) { x.strokeStyle = x.fillStyle = cor; x.lineWidth = e; x.lineJoin = "round"; x.beginPath(); for (const [a, b] of [[22, 6], [38, 24], [29, 24], [29, 43], [15, 43], [15, 24], [6, 24]]) x.lineTo(a, b); x.closePath(); x.stroke(); x.fill(); } });
     nova("sombra", 128, 32, (x) => { x.scale(1, 0.25); const g = x.createRadialGradient(64, 64, 8, 64, 64, 62); g.addColorStop(0, "rgba(14,8,34,.55)"); g.addColorStop(0.6, "rgba(14,8,34,.4)"); g.addColorStop(1, "rgba(14,8,34,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
     nova("brilho", 128, 128, (x) => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
     nova("poeira", 32, 32, (x) => { x.fillStyle = "#fff"; for (const [a, b, r] of [[10, 18, 8], [20, 14, 9], [23, 21, 7], [15, 23, 7]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); } });
@@ -55,7 +56,7 @@ const Jogo = {
       numero, fase, mapa, tempo: volta?.tempo || 0, cam: 0, treme: 0, para: 0, fim: null,
       caixas: [], barras: [], inimigos: [], tiros: [], itens: [], moedas: [], caindo: [], molas: [], bandeiras: [], motos: [], efeitos: [], textos: [], ondas: [],
       ovos: [], cajuSolto: null, chefe: null, van: null, moedasPegas: volta?.moedas || 0, totalMoedas: 0, pontos: volta?.pontos || 0, prisoes: volta?.prisoes || 0,
-      pegas: new Set(volta?.pegas || []), ponto: volta?.ponto || null, enfeites: [], proxFala: 0,
+      pegas: new Set(volta?.pegas || []), ponto: volta?.ponto || null, enfeites: [], obras: [], proxFala: 0,
     };
     const x0 = J.ponto ? J.ponto.x : 110;
     J.j = { x: x0, y: CHAO, l: 30, a: 82, vx: 0, vy: 0, dir: 1, chao: true, chaoTempo: 0.1, baixo: false, vidas: JOGADOR.vidas, inv: 0, soco: 0, bateu: new Set(), anim: 0, seguro: x0,
@@ -91,6 +92,20 @@ const Jogo = {
         for (let q = ini; q < fimx - 0.5; q += parte) { const im = por(ch, q - m * PX, 497, PX, 2, 0, 0); im.setCrop(m, 0, Math.min(w - 2 * m, (fimx - q) / PX), h); }
       }
     }
+    // obra em volta dos buracos: é só desenho, ninguém bate nela
+    const avisos = ["EM MANUTENÇÃO", "ESTAMOS EM OBRAS", "DESCULPE O TRANSTORNO", "OBRA SEM PRAZO"], escuro = fase.clima === "vagalumes" || fase.clima === "chuva" ? 0xa8b0e0 : 0xffffff;
+    mapa.buracos.forEach((b, i) => {
+      for (const x of [b.x1 - 24, b.x2 + 24]) if (this.temChao(x - 14, x + 14) && this.temChao(x, x)) por("o_cone", x, CHAO - 5, PX * 0.85, 7).setTint(escuro);
+      const x = [b.x1 - 98, b.x2 + 98].find((q) => [-60, 0, 60].every((k) => this.temChao(q + k, q + k))); if (x === undefined) return;
+      const o = { x, meio: (b.x1 + b.x2) / 2, l: b.x2 - b.x1, i, luz: [], jogou: false };
+      por("o_placa", x, CHAO - 7, PX, 6).setTint(escuro);
+      [[fase.obra, 63, 16, "#8a1c14"], [avisos[i % avisos.length], 50, 9, "#1a1022"]].forEach(([frase, y, alt, cor]) => {
+        const tx = S.add.text(x, CHAO - y, frase, { fontFamily: "Jersey, sans-serif", fontSize: 44, color: cor }).setOrigin(0.5).setDepth(6);
+        tx.setScale(Math.min(alt / 26, 110 / tx.width));
+      });
+      for (const k of [-1, 1]) o.luz.push(por("brilho", x + k * 47.5, CHAO - 88, 0.5, 7, 0.5, 0.5).setBlendMode("ADD").setTint(0xffa030));
+      o.pa = por("o_pa", o.meio, 0, PX, 3, 0.5, 0).setTint(escuro); J.obras.push(o);
+    });
     const fixo = (im, sf = 0) => im.setScrollFactor(sf), noite = fase.clima === "chuva" || fase.clima === "vagalumes";
     J.raios = noite ? null : fixo(S.add.image(0, 0, "raios").setOrigin(1, 0).setDepth(44).setBlendMode("ADD").setAlpha(numero === 3 ? 0.8 : 0.55).setTint(numero === 3 ? 0xffb070 : 0xffffff));
     J.borda = fixo(S.add.image(0, 0, "borda").setOrigin(0, 0).setDepth(46).setAlpha(noite ? 0.95 : 0.45));
@@ -113,7 +128,7 @@ const Jogo = {
   criar(c, i) {
     const x = c.x + TAM / 2, base = c.y + TAM, { fase } = J, atras = J.ponto && c.x < J.ponto.x - 40;
     switch (c.letra) {
-      case "B": case "V": case "L": { if (J.pegas.has("k" + i)) break; const k = { i, x, y: base, l: TAM, a: TAM, tem: c.letra, bal: 0 }; k.sp = por("o_caixa", x, base, 48 / 87, 12); if (c.letra !== "B") k.sp.setTint(c.letra === "V" ? 0xffb4b4 : 0xa8d8ff); J.caixas.push(k); break; }
+      case "B": case "V": case "L": { if (J.pegas.has("k" + i)) break; const k = { i, x, y: base, l: TAM, a: TAM, tem: c.letra, bal: 0 }; k.sp = por("o_caixa", x, base, 48 / 87, 12); J.caixas.push(k); break; }
       case "C": J.totalMoedas++; if (!J.pegas.has("m" + i)) J.moedas.push({ i, x, y: c.y + 24, sp: por("o_moeda0", x, c.y + 24, 0.8, 14, 0.5, 0.5) }); break;
       case "D": if (!atras) J.ovos.push({ x, y: base, l: 46, a: 58, racha: 0, sp: por("o_ovo", x, base, PX, 13), sb: por("sombra", x, base, 0.45, 9, 0.5, 0.5) }); break;
       case "K": { const b = { x, y: base, ok: J.ponto && x <= J.ponto.x + 1, t: 0 }; b.sp = por(b.ok ? "o_bandeira_ok0" : "o_bandeira", x, base, PX, 11, 0.12, 1); J.bandeiras.push(b); break; }
@@ -123,7 +138,8 @@ const Jogo = {
       case "P": this.inimigo("panfleteiro", x, base, atras); break;
       case "d": this.inimigo("drone", x, c.y + 20, atras); break;
       case "W": if (!atras) J.motos.push({ gatilho: x, estado: "espera", t: 0, x: 0 }); break;
-      case "T": J.molas.push({ x, y: base, l: 92, topo: base - 66, t: 0, sp: por("o_trampolim", x, base, PX * 0.95, 12) }); break;
+      case "T": J.molas.push({ x, y: base, l: 92, topo: base - 66, t: 0, sp: por("o_trampolim", x, base, PX * 0.95, 12),
+        luz: por("brilho", x, base - 42, 1.3, 10, 0.5, 0.5).setBlendMode("ADD").setTint(0xffe070), seta: por("seta", x, base - 84, 0.8, 13) }); break;
       case "O": J.caindo.push({ x, y: c.y + 30, y0: c.y + 30, vy: 0, estado: "preso", t: 0, sp: por("o_" + fase.cai, x, c.y + 30, PX * 1.05, 16, 0.5, 0.6) }); break;
       case "=": case "x": case "<": case "^": {
         const l = c.letra === "=" ? c.tam * TAM : c.letra === "x" ? 62 : 118, cx = c.letra === "=" ? c.x + l / 2 : x;
@@ -147,6 +163,7 @@ const Jogo = {
     const T = TIPOS[tipo], e = { tipo, x, y, y0: y, x0: x, l: T.l, a: T.a, vx: 0, vy: 0, dir: -1, vida: T.vida, estado: "anda", t: sorteio(0, 1), anim: sorteio(0, 4), pisca: 0, esticar: 0, giro: 0, ...extra };
     e.sp = tipo === "drone" ? por("o_drone0", x, y, PX * 1.05, 20, 0.5, 0.75) : S.add.image(x, y, "g_" + T.folha, 0).setScale(PG).setOrigin(0.5, 1).setDepth(20);
     e.sombra = por("sombra", x, y, 0.6, 9, 0.5, 0.5);
+    const P = PLACAS[tipo]; if (P) e.escrita = S.add.text(x, y, P.frases[J.nPlaca = ((J.nPlaca || 0) + 1) % P.frases.length], { fontFamily: "Jersey, sans-serif", fontSize: 44, color: P.cor, align: "center", lineSpacing: -9 }).setOrigin(0.5).setDepth(20).setScale(0);
     J.inimigos.push(e); return e;
   },
 
@@ -421,7 +438,7 @@ const Jogo = {
     J.pontos += PONTOS.patriota; this.texto(e.x, e.y - e.a - 10, "MUDOU DE LADO!", "#8dff8a", 22); this.impacto(e.x, e.y - 50, 0x9dff9a, 1.1); Som.tocar("item");
     this.inimigo("patriota", e.x, e.y, false, { dir: e.x > J.j.x ? 1 : -1 }); this.tirarInimigo(e);
   },
-  tirarInimigo(e) { e.morto = true; e.sp.destroy(); e.sombra?.destroy(); e.balao?.c.destroy(); e.balao = null; J.inimigos = J.inimigos.filter((i) => i !== e); },
+  tirarInimigo(e) { e.morto = true; e.sp.destroy(); e.escrita?.destroy(); e.sombra?.destroy(); e.balao?.c.destroy(); e.balao = null; J.inimigos = J.inimigos.filter((i) => i !== e); },
 
   // ===================== CAIXAS, MOEDAS, ITENS, COISAS QUE CAEM, MOTOS =====================
   quebrarCaixa(k) {
@@ -471,7 +488,7 @@ const Jogo = {
     for (const b of J.bandeiras) if (!b.ok && j.x > b.x - 10 && !J.fim) {
       b.ok = true; J.ponto = { x: b.x }; J.salvo = { moedas: J.moedasPegas, pontos: J.pontos, pegas: [...J.pegas], comCaju: j.montado || !!J.cajuSolto, municao: j.municao };
       Som.tocar("bandeira"); this.texto(b.x + 20, b.y - 150, "LUGAR SALVO!", "#8dff8a", 24); this.faiscas(b.x + 20, b.y - 100, 14, 0x8dff8a);
-      if (j.vidas < JOGADOR.vidas) { j.vidas++; Telas.placar(); }
+      if (j.vidas < JOGADOR.vidas) { j.vidas++; this.texto(b.x + 20, b.y - 185, "+1 CORAÇÃO", "#ff9a9a", 22); Telas.placar(); }
     }
     for (const m of J.motos) {
       m.t += dt;
@@ -528,8 +545,8 @@ const Jogo = {
     const j = J.j, D = J.fase.chefe;
     if (!J.chefe && !J.van && !J.venceu && j.x > J.mapa.arena + 90) {
       J.arenaX = Math.max(J.mapa.arena, J.mapa.fim - this.larg - 60);
-      const c = J.chefe = { ...D, x: J.mapa.fim - 150, y: -40, vx: 0, vy: 0, dir: -1, vidaMax: D.vida, estado: "entra", t: 0, qual: 0, inv: 0, esticar: 0, anim: 0, chao: false };
-      c.sp = S.add.image(c.x, c.y, "g_" + D.folha, 0).setOrigin(0.5, 1).setDepth(22); c.esc = D.altura / { sapo_toga: 100, panfleteiro: 112 }[D.folha] * PG || PG; c.sombra = por("sombra", 0, 0, 1.5, 9, 0.5, 0.5);
+      const c = J.chefe = { ...D, x: J.mapa.fim - 150, y: -40, vx: 0, vy: 0, dir: -1, estado: "entra", t: 0, qual: 0, inv: 0, esticar: 0, anim: 0, chao: false };
+      c.vida = c.vidaMax = Math.max(4, Math.round(D.vida * (1 - CHEFE.ajuda * Math.min(3, J.prisoes)))); c.sp = S.add.image(c.x, c.y, "g_" + D.folha, 0).setOrigin(0.5, 1).setDepth(22); c.esc = D.altura / { sapo_toga: 100, panfleteiro: 112 }[D.folha] * PG || PG; c.sombra = por("sombra", 0, 0, 1.5, 9, 0.5, 0.5);
       Som.musica("chefe", J.fase.tom); Som.tocar("chefe"); Telas.placar(); Telas.dica(D.nome, 2.2);
     }
     // ondas do pulo do chefe e avisos no chão
@@ -540,7 +557,7 @@ const Jogo = {
     }
     J.ondas = J.ondas.filter((o) => !o.fora);
     const c = J.chefe; if (!c) return;
-    const d = j.x - c.x, bravo = c.vida <= c.vidaMax / 2, ritmo = (bravo ? 1.4 : 1) * Math.sqrt(J.fase.dif), a1 = J.arenaX + 80, a2 = J.mapa.fim - 80;
+    const d = j.x - c.x, bravo = c.vida <= c.vidaMax / 2, ritmo = CHEFE.ritmo * (bravo ? CHEFE.bravo : 1) * Math.sqrt(J.fase.dif), a1 = J.arenaX + 80, a2 = J.mapa.fim - 80;
     c.t += dt; c.inv = Math.max(0, c.inv - dt); c.esticar *= 1 - 6 * dt; c.vy += 2100 * dt;
     const voando = !c.chao; c.x = limitar(c.x + c.vx * dt, a1, a2); c.y += c.vy * dt; if (c.y >= CHAO) { c.y = CHAO; c.vy = 0; c.chao = true; } else c.chao = false;
     if (c.estado === "cai") { c.vx = 0; return this.fimDoChefe(c, dt); }
@@ -554,13 +571,13 @@ const Jogo = {
     } else if (c.estado === "ataca") {
       const vez = (n, cada) => { while (c.feito < n && c.t > c.feito * cada) { c.feito++; return true; } return false; };
       if (c.ataque === "tiro") {                       // palavras: a baixa se pula, a alta se abaixa
-        const n = bravo ? 4 : 3; if (vez(n, 0.55 / ritmo)) { c.esticar = -0.7; Som.tocar("lingua"); this.tiro({ tipo: "palavra", texto: D.tiro, mau: true, x: c.x + c.dir * 70, y: CHAO - (c.feito % 2 ? 26 : 86), vx: 380 * ritmo * c.dir, vy: 0 }); } if (c.feito >= n && c.t > n * 0.55 / ritmo) this.descansar(c);
+        const n = bravo ? 3 : 2; if (vez(n, 0.65 / ritmo)) { c.esticar = -0.7; Som.tocar("lingua"); this.tiro({ tipo: "palavra", texto: D.tiro, mau: true, x: c.x + c.dir * 70, y: CHAO - (c.feito % 2 ? 26 : 86), vx: 380 * ritmo * c.dir, vy: 0 }); } if (c.feito >= n && c.t > n * 0.65 / ritmo) this.descansar(c);
       } else if (c.ataque === "leque") {
         const n = bravo ? 2 : 1; if (vez(n, 0.8)) { c.esticar = -0.7; Som.tocar("soco"); for (let i = 0; i < 6; i++) this.tiro({ tipo: "papel", mau: true, x: c.x + c.dir * 50, y: c.y - 110, l: 26, a: 24, vx: c.dir * (120 + i * 92 + c.feito * 30), vy: -520 + i * 25, g: 900 }); } if (c.feito >= n && c.t > n * 0.8) this.descansar(c);
       } else if (c.ataque === "chuva") {               // a sombra no chão mostra onde vai cair
         const n = bravo ? 9 : 6; if (vez(n, 0.2)) { const x = c.feito % 3 === 1 ? j.x : sorteio(a1, a2); J.ondas.push({ tipo: "aviso", x, t: 0, dura: 0.75, arte: D.cai || "pedra", sp: por("sombra", x, CHAO, 0.6, 10, 0.5, 0.5) }); this.tremer(2); } if (c.feito >= n && c.t > n * 0.2 + 0.8) this.descansar(c);
       } else if (c.ataque === "investida") {
-        c.vx = 620 * ritmo * c.dir; c.anim += dt * 18; if (Math.random() < dt * 30) this.poeira(c.x, CHAO, 1); if (c.x <= a1 + 2 && c.dir < 0 || c.x >= a2 - 2 && c.dir > 0) { this.tremer(9); Som.tocar("pancada"); this.descansar(c, 1.5); } else if (c.t > 1.6) this.descansar(c);
+        c.vx = 620 * ritmo * c.dir; c.anim += dt * 18; if (Math.random() < dt * 30) this.poeira(c.x, CHAO, 1); if (c.x <= a1 + 2 && c.dir < 0 || c.x >= a2 - 2 && c.dir > 0) { this.tremer(9); Som.tocar("pancada"); this.descansar(c, CHEFE.descanso + 0.5); } else if (c.t > 1.6) this.descansar(c);
       }
     } else if (c.estado === "cansado") { c.vx = 0; if (c.t > (c.pausa || 0.9) / ritmo) { c.estado = "anda"; c.t = 0; } }
     // encostar no chefe machuca; pisar na cabeça dele tira vida
@@ -568,10 +585,13 @@ const Jogo = {
       if (j.vy > 80 && j.y < c.y - c.a + 50) { j.vy = -760; j.impulso = true; j.vx = -c.dir * -200; j.noAr = 0; this.ferirChefe(2, j.dir); } else if (c.estado !== "cansado") this.dano(c.x);
     }
   },
-  descansar(c, pausa = 0.9) { c.estado = "cansado"; c.t = 0; c.pausa = pausa; c.vx = 0; },
+  descansar(c, pausa = CHEFE.descanso) { c.estado = "cansado"; c.t = 0; c.pausa = pausa; c.vx = 0; },
   ferirChefe(forca, dir) {
     const c = J.chefe; if (!c || c.inv > 0 || c.estado === "cai" || c.estado === "entra") return;
     c.vida = Math.max(0, c.vida - forca); c.inv = 0.32; c.pisca = 0.18; c.esticar = -0.8; J.para = 0.06; this.tremer(5); this.impacto(c.x - dir * 24, c.y - c.a * 0.6, 0xfff0a8, 1); this.faiscas(c.x, c.y - c.a * 0.6, 10); Som.tocar("acerto"); Telas.placar();
+    if (!c.deuVida && c.vida > 0 && c.vida <= c.vidaMax / 2) {   // na metade da luta cai um coração
+      c.deuVida = true; const i = { tipo: "vida", x: (J.arenaX + J.mapa.fim) / 2, y: 120, l: 34, a: 34, vx: 0, vy: 0, t: 0 }; i.sp = por("o_vida", i.x, i.y, 0.52, 15); J.itens.push(i);
+    }
     if (c.vida <= 0) { c.estado = "cai"; c.t = 0; c.vy = -520; c.chao = false; J.ondas.forEach((o) => o.sp.destroy()); J.ondas = []; J.tiros.forEach((t) => { if (t.mau) t.morto = true; }); J.para = 0.25; this.tremer(16); Som.musica(null); c.balao?.c.destroy(); c.balao = null; }
   },
   fimDoChefe(c, dt) {
@@ -639,7 +659,7 @@ const Jogo = {
     const todos = J.chefe ? [...J.inimigos, J.chefe] : J.inimigos, t = J.t;
     for (const e of todos) {
       const sp = e.sp, chefe = e === J.chefe, perto = Math.abs(e.x - J.cam - this.larg / 2) < this.larg / 2 + 260;
-      sp.setVisible(perto); if (e.sombra) e.sombra.setVisible(perto); if (!perto && !e.balao) continue;
+      sp.setVisible(perto); if (e.escrita) e.escrita.setVisible(perto); if (e.sombra) e.sombra.setVisible(perto); if (!perto && !e.balao) continue;
       if (chefe) e.pisca = Math.max(0, (e.pisca || 0) - dt);
       let ex = 1, ey = 1, rot = 0, oy = 0; const est = e.esticar * 0.15;
       if (e.tipo === "drone") {
@@ -659,18 +679,34 @@ const Jogo = {
       const troca = e.estado === "voa" || e.preso ? e.a * 0.45 : -2;
       sp.setPosition(e.x + (e.estado === "prepara" ? e.trem || 0 : 0), e.y + oy - (e.tipo === "drone" ? 0 : troca)).setRotation(rot);
       if (e.pisca > 0) { sp.setTintFill ? sp.setTintFill(0xffffff) : sp.setTint(0xffffff); } else if (chefe && e.vida <= e.vidaMax / 2 && Math.sin(t * 10) > 0.3) sp.setTint(0xffa8a0); else sp.clearTint();
+      if (e.escrita) {                                     // a frase acompanha a plaquinha e nunca fica ao contrário
+        const [cx, cy, pl, pa, inc] = PLACAS[e.tipo].lugar[+sp.frame.name] || PLACAS[e.tipo].lugar[0], v = sp.flipX ? -1 : 1, w = e.escrita;
+        const dx = (cx - sp.width / 2) * v * sp.scaleX, dy = (cy - sp.height * sp.originY) * sp.scaleY, c = Math.cos(sp.rotation), s = Math.sin(sp.rotation);
+        w.setPosition(sp.x + dx * c - dy * s, sp.y + dx * s + dy * c).setRotation(sp.rotation + inc * v).setScale(Math.min((pl - 10) / w.width, (pa + 4) / w.height, 1) * PG);
+      }
       if (chefe && e.estado === "cai") sp.setAlpha(Math.floor(t * 20) % 2 ? 0.4 : 1);
       if (e.sombra) { if (e.preso || e.estado === "voa") e.sombra.setVisible(false); else this.sombraDe(e.sombra, chefe ? { x: e.x, y: Math.min(CHAO, e.y) } : e.tipo === "drone" ? { x: e.x, y: e.y } : e, chefe ? 1.5 : 0.72); }
       if (e.balao) { e.balao.t -= dt; const w = e.balao.w / 2 + 8; e.balao.c.setPosition(limitar(e.x, J.cam + w, J.cam + this.larg - w), Math.max(40, e.y - e.a - 34 + Math.sin(t * 5) * 2)).setScale(Math.min(1, (1.5 - e.balao.t) * 9 + 0.3)); if (e.balao.t <= 0) { e.balao.c.destroy(); e.balao = null; } }
     }
   },
   desenharCoisas(dt) {
+    Telas.poder();
     const t = J.t, cam = J.cam, L = this.larg, ve = (x) => x > cam - 120 && x < cam + L + 120;
     const q = Math.floor(t * 9) % 4; for (const m of J.moedas) { const v = ve(m.x); m.sp.setVisible(v); if (v) m.sp.setTexture("o_moeda" + q).setPosition(m.x, m.y + (m.solta ? 0 : Math.sin(t * 3 + m.x * 0.02) * 4)).setAlpha(m.solta && m.t > 5.5 && Math.floor(t * 10) % 2 ? 0.3 : 1); }
     for (const i of J.itens) i.sp.setPosition(i.x, i.y - 4 + Math.sin(t * 5) * 4);
     for (const b of J.barras) { const v = Math.abs(b.x - cam - L / 2) < L / 2 + b.l && b.y < 700, tr = b.tipo === "x" && b.pisou && b.cai < 1 ? Math.sin(t * 70) * 2 : 0; for (const [s, dx] of b.partes) { s.setVisible(v); s.setPosition(b.x + dx + tr, b.y); } }
     for (const o of J.caindo) if (o.sp.visible && !o.preso) o.sp.setPosition(o.x + (o.estado === "treme" ? Math.sin(t * 60) * 3 : 0), o.y).setRotation(o.estado === "cai" ? o.y * 0.02 : Math.sin(t * 2 + o.x) * 0.06); else if (o.preso) o.sp.setPosition(o.x, o.y - 10);
-    for (const m of J.molas) m.sp.setTexture(m.t > 0.08 ? "o_trampolim_baixo" : "o_trampolim");
+    for (const o of J.obras) {                               // luzes piscam e uma pá joga terra para fora do buraco
+      if (Math.abs(o.meio - cam - L / 2) > L / 2 + 260) continue;
+      const lado = Math.floor(t * 2.6 + o.i) % 2; o.luz.forEach((l, k) => l.setAlpha(k === lado ? 1 : 0.08));
+      const f = (t * 0.55 + o.i * 0.37) % 1, sobe = Math.sin(Math.min(1, f * 2) * Math.PI);
+      o.pa.setPosition(o.meio + Math.sin(o.i * 5) * o.l * 0.2, 590 - sobe * 62).setRotation(f < 0.25 ? 0 : -sobe * 0.5);
+      if (f < 0.25) o.jogou = false; else if (!o.jogou) { o.jogou = true; for (let k = 0; k < 6; k++) this.voar("ponto", o.pa.x, 534, { esc: sorteio(0.4, 0.9), vx: sorteio(-90, -10), vy: sorteio(-230, -120), g: 800, giro: 6, t: 0.6, cor: [0x8a5a34, 0x6e4426, 0xa8794a][k % 3], prof: 4 }); }
+    }
+    for (const m of J.molas) {                               // brilho e seta avisam que dá para pular em cima
+      const p = Math.sin(t * 5); m.sp.setTexture(m.t > 0.08 ? "o_trampolim_baixo" : "o_trampolim");
+      m.luz.setAlpha(0.72 + p * 0.25).setScale(1.6 + p * 0.12); m.seta.setY(m.y - 82 - Math.abs(p) * 12).setVisible(m.t <= 0);
+    }
     for (const b of J.bandeiras) if (b.ok) b.sp.setTexture("o_bandeira_ok" + (Math.floor(t * 7) % 4));
     for (const m of J.motos) if (m.estado === "vem") { m.sp.setPosition(m.x, m.y + 2 + Math.sin(t * 40) * 1.4).setRotation(0.02 * Math.sin(t * 17)); m.sb.setPosition(m.x, CHAO + 1); }
     for (const s of J.tiros) {

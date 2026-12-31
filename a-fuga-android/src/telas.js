@@ -29,6 +29,17 @@ const Telas = {
     const fogo = j.montado && j.fogo > 0; bP.hidden = !fogo && !j.municao; bP.dataset.icone = fogo ? "fogo" : "laser"; bP.querySelector("b").textContent = fogo ? j.fogo : j.municao || "";
   },
 
+  // mostra o poder do Caju: bolas de fogo que sobram, ou quanto tempo falta para o poder acabar
+  poder() {
+    const j = J.j, d = $("poder"), qual = j.montado ? j.poder : null, k = qual === "fogo" ? qual + j.fogo : qual;
+    if (d.dataset.k !== String(k)) {
+      d.dataset.k = k; d.hidden = !qual;
+      if (qual === "fogo") { d.innerHTML = [1, 2, 3].map((i) => `<img src="arte/objetos/fogo0.png" alt="" class="${i > j.fogo ? "vazio" : ""}">`).join(""); d.setAttribute("aria-label", j.fogo + " bolas de fogo"); }
+      else if (qual) { d.innerHTML = `<b>${{ escudo: "ESCUDO", turbo: "TURBO", helice: "PULO NO AR" }[qual]}</b>${qual === "escudo" ? "" : '<span class="tubo"><i></i></span>'}`; d.removeAttribute("aria-label"); }
+    }
+    const barra = qual && d.querySelector("i"); if (barra) barra.style.width = (100 * (qual === "turbo" ? j.turbo / 5 : j.helice / 12)).toFixed(0) + "%";
+  },
+
   alternarPausa() {
     if (!Jogo.jogando || J?.fim || (this.atual && this.atual !== "pausa")) return;
     this.pausado = !this.pausado; this.abrir(this.pausado ? "pausa" : null); Som.pausar(this.pausado); if (!this.pausado) this.placar();
@@ -52,7 +63,7 @@ const Telas = {
       return `<button class="cor ${usa ? "usa" : ""}" data-cor="${id}" ${!tem && d.moedas < c.preco ? "disabled" : ""}><canvas width="236" height="190" data-pele="${id}"></canvas><strong>${c.nome}</strong><small>${usa ? "Em uso" : tem ? "Usar" : c.preco + " moedas"}</small></button>`; }).join("");
     document.querySelectorAll("[data-pele]").forEach((cv) => { const id = cv.dataset.pele; CajuCor.preparar(id); cv.getContext("2d").drawImage(S.textures.get("c_parado" + (id === "brasil" ? "" : "@" + id)).getSourceImage(), 0, 0); });
   },
-  mostrarPreso() { $("texto-preso").textContent = J.ponto ? "Você volta da última bandeira." : "Você volta do começo da fase."; this.abrir("preso"); },
+  mostrarPreso() { $("texto-preso").textContent = J.ponto ? "Seus corações acabaram. Você volta da última bandeira." : "Seus corações acabaram. Você volta do começo da fase."; this.abrir("preso"); },
   mostrarVitoria(r) {
     const ultima = r.n === FASES.length - 1; $("titulo-vitoria").textContent = ultima ? "VOCÊ ESCAPOU!" : "FASE CONCLUÍDA!";
     $("estrelas-vitoria").innerHTML = r.est.map((s, i) => `<i class="${s ? "sim" : ""}" style="animation-delay:${0.2 + i * 0.25}s"></i>`).join("");
