@@ -64,6 +64,37 @@ def osso():
     return img(t)
 
 
+def chinelo():
+    t = Tela(74, 44); S = [(20, 60, 110), (30, 90, 160), (44, 124, 206), (74, 156, 232), (130, 196, 248), (206, 236, 255)]
+    t.pintar(t.poli([(5, 24), (10, 11), (26, 9), (42, 12), (58, 8), (69, 16), (69, 29), (58, 37), (42, 32), (26, 35), (10, 34)]), S, 9, 3)
+    t.pintar(t.poli([(11, 22), (15, 15), (27, 14), (43, 17), (57, 14), (63, 19), (63, 27), (56, 31), (43, 27), (27, 30), (15, 29)]), [(196, 200, 214), (218, 222, 232), (236, 238, 244), (246, 248, 252), (255, 255, 255), (255, 255, 255)], 8, 0)
+    for y in (12, 32): t.pintar(t.tubo([(57, 22), (46, (22 + y) / 2 - (1 if y < 22 else -1)), (32, y)], [3.4, 3, 2.6]), OURO, 3, 1)
+    t.pintar(t.poli(el(57, 22, 4, 4)), OURO, 3, 1)
+    return img(t)
+
+
+def brigadeiro():
+    C = [(38, 16, 10), (62, 28, 16), (88, 42, 24), (118, 62, 36), (152, 88, 56), (202, 144, 108)]; r = np.random.default_rng(3)
+    t = Tela(56, 56); f = [(150, 24, 60), (190, 40, 84), (226, 70, 116), (246, 110, 150), (255, 160, 190), (255, 214, 226)]
+    t.pintar(t.poli([(8, 32), (13, 35), (18, 31), (23, 35), (28, 31), (33, 35), (38, 31), (43, 35), (48, 32), (43, 52, 1), (13, 52, 1)], False), f, 8)
+    m = t.pintar(t.poli(el(28, 23, 18, 18, 20)), C, 17)
+    for x in range(14, 46, 6): t.pintar(t.poli([(x - 4, 38), (x, 33), (x + 4, 38)], False), f, 4, 0)
+    for _ in range(34):
+        x, y = int(r.integers(12, 44)), int(r.integers(7, 36))
+        if m[y, min(55, x + 3)] and m[y, x]: w, h = ((4, 2), (2, 4))[int(r.integers(2))]; t.ponto(x, y, C[int(r.integers(4, 6))], w, h)
+    return img(t)
+
+
+def sombrinha():
+    t = Tela(130, 132); t.pintar(t.tubo([(65, 22), (65, 118)], [2.6, 2.6]), METAL, 3); t.pintar(t.tubo([(65, 104), (65, 124)], [5, 5]), MADEIRA, 5)
+    m = t.pintar(t.poli([(5, 62), (14, 34), (38, 13), (65, 7), (92, 13), (116, 34), (125, 62), (112, 55), (100, 62), (88, 55), (76, 63), (65, 56), (54, 63), (42, 55), (30, 62), (18, 55)]), VERM, 26, 3)
+    B = (4, 30, 53, 77, 100, 126); cores = (AZUL, OURO, VERM, VERDE, AZUL)
+    for i, c in enumerate(cores): t.pintar(t.poli([(65 + (B[i] - 65) * .1, 6), (65 + (B[i + 1] - 65) * .1, 6), (B[i + 1], 66), (B[i], 66)], False), c, 16, 0, dentro=m)
+    for b in B[1:-1]: t.pintar(t.tubo([(65 + (b - 65) * .1, 8), (b, 60)], [.8, .8]), [CONTORNO] * 6, 3, 0, dentro=m)
+    t.pintar(t.poli(el(65, 6, 4, 4)), OURO, 3)
+    return img(t)
+
+
 def toca(aberta):
     t = Tela(170, 60); T = BARRO[:3] + MADEIRA[3:4] + BARRO[3:5]
     if aberta:
@@ -346,7 +377,7 @@ def principal():
     salvar(cachorro(), "objetos", "caramelo.png"); salvar(osso(), "objetos", "osso.png")
     for q in (0, 1): salvar(cachorro(cava=q), "objetos", f"caramelo_cava{q}.png"); salvar(toca(q), "objetos", f"toca{q}.png")
     salvar(bueiro(), "objetos", "bueiro.png"); salvar(barco(VERM), "objetos", "barco.png"); salvar(barco(AZUL), "objetos", "barco_b.png")
-    for n in ("tronco_rio", "pedra_rio", "rampa", "cais", "bonde", "bola", "bondinho", "escada"): salvar(globals()[n](), "objetos", n + ".png")
+    for n in ("tronco_rio", "pedra_rio", "rampa", "cais", "bonde", "bola", "bondinho", "escada", "chinelo", "brigadeiro", "sombrinha"): salvar(globals()[n](), "objetos", n + ".png")
     salvar(bondinho(True), "objetos", "bondinho_g.png")
     for n, f, m in (("rato", rato, 4), ("barata", barata, 4), ("jacare", jacare, 3)):
         for q in range(m): salvar(f(q), "gente", f"{n}{q}.png")

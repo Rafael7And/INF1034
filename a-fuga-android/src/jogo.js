@@ -29,6 +29,7 @@ const Jogo = {
     for (const n in FOLHAS) c.load.spritesheet("g_" + n, `gente/${n}.png`, { frameWidth: FOLHAS[n][0], frameHeight: FOLHAS[n][1] });
     for (const n of ["moeda0", "moeda1", "moeda2", "moeda3", "ovo", "ovo_racha", "lingua_ponta", "lingua_meio", "coco", "vaso", "pinha", "pedra", "van", "fogo0", "fogo1", "papel0", "papel1", "drone0", "drone1",
       "bandeira", "bandeira_ok0", "bandeira_ok1", "bandeira_ok2", "bandeira_ok3", "trampolim", "trampolim_baixo", "barra_madeira", "barra_concreto", "barra_tronco", "barra_pedra", "cone", "placa", "pa", "moto", "vida", "pastel", "caldo", "laser", "caixa", "esfera", "osso", "caramelo", "caramelo0", "caramelo1", "caramelo2", "caramelo3", "caramelo4", "caramelo5", "caramelo_cava0", "caramelo_cava1", "toca0", "toca1", "bueiro", "escada", "barco", "barco_b", "tronco_rio", "pedra_rio", "rampa", "cais", "bonde", "bondinho", "bondinho_g", "bola"]) c.load.image("o_" + n, `objetos/${n}.png`);
+    for (const n of ["chinelo", "brigadeiro", "sombrinha"]) c.load.image("o_" + n, `objetos/${n}.png`);
     for (const t of ["rua", "rua_n", "terra", "terra_n"]) for (const n of [2, 3, 4]) c.load.image(`o_buraco_${t}${n}`, `objetos/buraco_${t}${n}.png`);
     for (const t in TIPOS) for (let q = 0; q < (TIPOS[t].arte || 0); q++) c.load.image("b_" + t + q, `gente/${t}${q}.png`);
     c.load.image("f0_0", "fundos/f0_0.jpg");
@@ -83,11 +84,11 @@ const Jogo = {
     };
     const x0 = J.ponto ? J.ponto.x : 110;
     J.j = { x: x0, y: CHAO, l: 30, a: 82, vx: 0, vy: 0, dir: 1, chao: true, chaoTempo: 0.1, baixo: false, vidas: Math.max(JOGADOR.vidas, volta?.vidas || vidas), inv: 0, soco: 0, bateu: new Set(), anim: 0, seguro: x0,
-      montado: !!volta?.montado, lingua: null, cheio: 0, poder: null, fogo: 0, escudo: false, turbo: 0, helice: 0, caldo: 0, noAr: 0, municao: volta?.municao || 0, esticar: 0, passoT: 0, empurra: 0 };
+      montado: !!volta?.montado, lingua: null, cheio: 0, poder: null, fogo: 0, escudo: false, turbo: 0, helice: 0, caldo: 0, doce: 0, flutua: false, noAr: 0, municao: volta?.municao || 0, esticar: 0, passoT: 0, empurra: 0 };
     J.cam = limitar(x0 - this.larg * 0.35, 0, mapa.fim - this.larg);
     this.cenario();
     mapa.coisas.forEach((c, i) => this.criar(c, i));
-    J.j.sp = por("h_parado", 0, 0, PX, 30); J.j.sombra = por("sombra", 0, 0, 0.7, 9, 0.5, 0.5); J.j.canoa = por("o_barco", 0, 0, PX, 31, 0.5, 0.42).setVisible(false);
+    J.j.sp = por("h_parado", 0, 0, PX, 30); J.j.sombra = por("sombra", 0, 0, 0.7, 9, 0.5, 0.5); J.j.canoa = por("o_barco", 0, 0, PX, 31, 0.5, 0.42).setVisible(false); J.j.sombrinha = por("o_sombrinha", 0, 0, 1, 32, 0.5, 0.94).setVisible(false);
     J.j.bolha = por("bolha", 0, 0, 1, 31, 0.5, 0.5).setVisible(false); J.j.anel = por("bolha_anel", 0, 0, 1, 31, 0.5, 0.5).setVisible(false); J.j.aura = por("brilho", 0, 0, 2.2, 29, 0.5, 0.5).setBlendMode("ADD").setTint(0x4ac8ff).setVisible(false);
     J.j.linguaM = por("o_lingua_meio", 0, 0, PX, 32, 0, 0.5).setVisible(false); J.j.linguaP = por("o_lingua_ponta", 0, 0, PX, 33, 0.1, 0.5).setVisible(false);
     if (volta?.comCaju) this.soltarCaju(x0 + 90, CHAO, false);
@@ -289,7 +290,7 @@ const Jogo = {
   // ===================== JOGADOR =====================
   passoJogador(dt) {
     const j = J.j, C = Controles, s = C.seguro, livre = !J.fim;
-    for (const k of ["inv", "soco", "cheio", "turbo", "helice", "caldo", "empurra"]) j[k] = Math.max(0, j[k] - dt);
+    for (const k of ["inv", "soco", "cheio", "turbo", "helice", "caldo", "doce", "empurra"]) j[k] = Math.max(0, j[k] - dt);
     if (j.poder === "turbo" && !j.turbo) j.poder = null; if (j.poder === "helice" && !j.helice) j.poder = null;
     const anda = livre && !j.empurra ? (s.dir ? 1 : 0) - (s.esq ? 1 : 0) : 0;
     j.baixo = livre && s.baixo && j.chao;
@@ -310,7 +311,8 @@ const Jogo = {
     if (j.sobre && j.sobre.dx !== undefined) { j.x += j.sobre.dx; j.y += j.sobre.dy; }
     const noChao = j.chao, caindo = j.vy; j.cabeca = null;
     if (J.pulando) return;
-    this.mover(j, dt, j.desce > 0);
+    if (j.flutua) j.vy = Math.min(j.vy, 110);
+    this.mover(j, dt, j.desce > 0); if (j.flutua && j.chao) { j.flutua = false; this.voar("o_sombrinha", j.x, j.y - 100, { esc: 0.9, vx: -160, vy: -380, g: 500, giro: -5, t: 0.9 }); }
     if (j.cabeca) this.quebrarCaixa(j.cabeca);
     if (j.chao && !noChao && caindo > 260) { j.esticar = -1; this.poeira(j.x, j.y, 4); if (j.montado && caindo > 700) this.tremer(2); }
     if (j.sobre?.tipo === "x") j.sobre.pisou = true;
@@ -390,7 +392,7 @@ const Jogo = {
     Telas.placar();
   },
   dano(deX, sempre = false) {
-    const j = J.j; if ((j.inv > 0 || j.turbo > 0) && !sempre || J.fim) return;
+    const j = J.j; if ((j.inv > 0 || j.turbo > 0 || j.doce > 0) && !sempre || J.fim) return;
     const lado = j.x < deX ? -1 : 1; j.lingua = this.soltarPreso(j);
     this.tremer(7); J.para = 0.07; this.impacto(j.x, j.y - j.a / 2, 0xff8a7a, 0.9);
     if (j.escudo) { j.escudo = false; j.poder = null; j.inv = 1.2; this.texto(j.x, j.y - 140, "ESCUDO QUEBROU", "#9fe8ff", 28); Som.tocar("caixa"); this.quebrarEscudo(j); Telas.placar(); return; }
@@ -406,10 +408,16 @@ const Jogo = {
   soltarPreso(j) { const p = j.lingua?.preso; if (p) { p.preso = false; if (p.tipo && p.mau === undefined && p.tipo !== "drone") { p.vy = 0; p.estado = "anda"; } } return null; },
   caiuNoBuraco() {
     const j = J.j; if (J.fim) return;
+    if (Salvar.dados.itens.sombrinha > 0) return this.abrirSombrinha(j);
     if (j.montado) { j.montado = false; j.poder = null; j.fogo = j.turbo = j.helice = 0; j.escudo = false; j.lingua = this.soltarPreso(j); this.soltarCaju(j.seguro + 70, CHAO - 250, false); }
     j.vidas--; Som.tocar("dano"); this.tremer(6);
     if (j.vidas <= 0) return this.preso();
     j.x = j.seguro; j.y = CHAO - 200; j.vx = 0; j.vy = 0; j.inv = 2; j.empurra = 0.55; Telas.placar();
+  },
+  abrirSombrinha(j) {                                       // salva de uma queda: não perde vida nem o Caju, e a sombrinha é gasta
+    Salvar.dados.itens.sombrinha--; Salvar.gravar(); j.lingua = this.soltarPreso(j);
+    j.x = j.seguro; j.y = CHAO - 230; j.vx = 0; j.vy = 60; j.chao = false; j.flutua = true; j.inv = Math.max(j.inv, 2.6); j.empurra = 0.25;
+    this.texto(j.x, j.y - 170, "SALVO PELO FREVO!", "#ffd84a", 28); this.faiscas(j.x, j.y - 90, 20, 0xff6a8a, 360); this.faiscas(j.x, j.y - 90, 14, 0x6ab8ff, 320); Som.tocar("montar"); Telas.placar();
   },
   preso() {
     const j = J.j; J.fim = "preso"; J.prisoes++; j.vidas = 0; j.vy = -620; j.vx = 0; J.pulando = false; Som.musica(null); Som.tocar("preso"); Telas.placar();
@@ -538,12 +546,17 @@ const Jogo = {
   sumiuNoBuraco(o) { return o.puxa || (o.y > CHAO - 30 && o.vy > 0 && !this.temChao(o.x - 11, o.x + 11)); },   // nada se perde no buraco: volta para o jogador
   consumir(id) {                                            // efeito do pastel e do caldo de cana
     const j = J.j, alto = j.y - (j.montado ? 160 : 130);
-    if (id === "caldo") { j.caldo = JOGADOR.caldo; this.texto(j.x, alto, "CALDO DE CANA!", "#d8f06a", 26); }
+    if (id === "brigadeiro") { j.doce = JOGADOR.doce; this.texto(j.x, alto, "INVENCÍVEL!", "#ffb0d0", 30); this.faiscas(j.x, j.y - 60, 18, 0xffb0d0, 380); }
+    else if (id === "caldo") { j.caldo = JOGADOR.caldo; this.texto(j.x, alto, "CALDO DE CANA!", "#d8f06a", 26); }
     else { const g = Math.min(2, 5 - j.vidas); j.vidas += g; this.texto(j.x, alto, `PASTEL! +${g} VIDA${g > 1 ? "S" : ""}`, "#ffd27a", 26); }
   },
   usarItem(id) {                                            // item comprado na loja: só gasta se for servir para alguma coisa
     const j = J.j, d = Salvar.dados; if (!d.itens[id]) return;
-    const nao = id === "pastel" ? j.vidas >= 5 && "VIDAS CHEIAS" : j.caldo > 0 && "JÁ ESTÁ CORRENDO";
+    if (id === "chinelo") {
+      if (J.tiros.some((t) => t.tipo === "chinelo")) return; d.itens[id]--; Salvar.gravar(); Som.tocar("soco"); const y = j.y - (j.baixo ? 26 : j.montado ? 84 : 52);
+      this.tiro({ tipo: "chinelo", x: j.x + 26 * j.dir, y, l: 50, a: 40, vx: 640 * j.dir, bateu: new Set() }); return Telas.placar();
+    }
+    const nao = id === "sombrinha" ? "ABRE SOZINHA SE VOCÊ CAIR" : id === "brigadeiro" ? j.doce > 0 && "JÁ ESTÁ INVENCÍVEL" : id === "pastel" ? j.vidas >= 5 && "VIDAS CHEIAS" : j.caldo > 0 && "JÁ ESTÁ CORRENDO";
     if (nao) return this.texto(j.x, j.y - (j.montado ? 160 : 130), nao, "#ffffff", 22);
     d.itens[id]--; Salvar.gravar(); this.consumir(id); Som.tocar("item"); this.impacto(j.x, j.y - 50, 0xffffff, 0.6); Telas.placar();
   },
@@ -616,7 +629,7 @@ const Jogo = {
   // ===================== TIROS =====================
   tiro(t) {
     t = { vx: 0, vy: 0, g: 0, t: 0, mau: false, espera: 0, ...t };
-    const ch = { esfera: "o_esfera", papel: "o_papel0", fogo: "o_fogo0", laser: "ponto", palavra: null, coisa: "o_" + (t.arte || "pedra") }[t.tipo];
+    const ch = { esfera: "o_esfera", papel: "o_papel0", fogo: "o_fogo0", laser: "ponto", chinelo: "o_chinelo", palavra: null, coisa: "o_" + (t.arte || "pedra") }[t.tipo];
     if (t.tipo === "palavra") {
       const tx = S.add.text(0, 0, t.texto, { fontFamily: "Jersey, sans-serif", fontSize: 48, color: "#2a1020" }).setOrigin(0.5).setScale(0.5), w = tx.width / 2 + 22, g = S.add.graphics();
       g.fillStyle(0x1a1022).fillRoundedRect(-w / 2 - 3, -19, w + 6, 38, 8).fillStyle(0xffd84a).fillRoundedRect(-w / 2, -16, w, 32, 6).fillStyle(0xfff3b0).fillRoundedRect(-w / 2 + 3, -14, w - 6, 8, 4);
@@ -625,10 +638,20 @@ const Jogo = {
     if (t.tipo === "esfera" || t.tipo === "fogo" || t.tipo === "laser") t.brilho = por("brilho", t.x, t.y, t.tipo === "laser" ? 0.7 : 0.6, 33, 0.5, 0.5).setBlendMode("ADD").setAlpha(0.6).setTint({ esfera: 0xffd060, fogo: 0xff8030, laser: 0x40d0ff }[t.tipo]);
     J.tiros.push(t); return t;
   },
+  passoChinelo(t, dt) {                                     // bumerangue: vai, para no ar e volta para a mão, batendo nos dois caminhos
+    const j = J.j, antes = t.volta; t.t += dt;
+    if (!t.volta) { t.vx -= Math.sign(t.vx) * 900 * dt; if (Math.abs(t.vx) < 90 || t.t > 0.75) { t.volta = true; t.t = 0; t.bateu.clear(); } }
+    if (t.volta) { const dx = j.x - t.x, dy = j.y - j.a * 0.55 - t.y, d = Math.hypot(dx, dy) || 1, v = 260 + 900 * t.t; t.vx = (dx / d) * v; t.vy = (dy / d) * v; if (antes && d < 34 || t.t > 3) { t.morto = true; Som.tocar("moeda"); this.faiscas(t.x, t.y, 5, 0x9fd0ff, 160); return; } }
+    t.x += t.vx * dt; t.y += t.vy * dt; const c = { x1: t.x - t.l / 2, x2: t.x + t.l / 2, y1: t.y - t.a / 2, y2: t.y + t.a / 2 }, lado = Math.sign(t.vx) || 1;
+    for (const e of [...J.inimigos]) if (!t.bateu.has(e) && e.estado !== "voa" && !e.preso && e.tipo !== "patriota" && bate(c, caixaDe(e))) { t.bateu.add(e); this.ferir(e, 1, lado, "chinelo"); }
+    for (const k of [...J.caixas]) if (bate(c, caixaDe(k))) this.quebrarCaixa(k);
+    for (const o of J.pedras) if (o.tronco && !o.fora && bate(c, caixaDe(o))) this.quebrarTronco(o);
+    if (J.chefe && !t.bateu.has(J.chefe) && bate(c, caixaDe(J.chefe))) { t.bateu.add(J.chefe); this.ferirChefe(1, lado); }
+  },
   passoTiros(dt) {
     const j = J.j, eu = caixaDe(j, 5);
     for (const t of J.tiros) {
-      if (t.preso || t.morto) continue; if (t.espera > 0) { t.espera -= dt; continue; }
+      if (t.preso || t.morto) continue; if (t.tipo === "chinelo") { this.passoChinelo(t, dt); continue; } if (t.espera > 0) { t.espera -= dt; continue; }
       t.t += dt; t.vy += t.g * dt; t.x += t.vx * dt; t.y += t.vy * dt;
       // x,y do tiro é o meio dele
       const c = { x1: t.x - t.l / 2, x2: t.x + t.l / 2, y1: t.y - t.a / 2, y2: t.y + t.a / 2 };
@@ -870,9 +893,11 @@ const Jogo = {
       j.esticar *= 1 - Math.min(1, 9 * dt); const resp = j.chao && !andando ? Math.sin(J.t * 4) * 0.012 : 0, e = j.esticar * 0.16 + resp;
       sp.setScale(PX * (1 - e), PX * (1 + e)).setPosition(j.x, j.y + 2).setRotation(J.fim === "preso" ? J.t * 6 : mont || !andando ? 0 : j.vx * 0.00016);
       if (sp.updateDisplayOrigin) sp.updateDisplayOrigin();
-      sp.setAlpha(j.inv > 0 && !J.fim && Math.floor(J.t * 14) % 2 ? 0.35 : 1); sp.setTint(j.turbo > 0 ? (Math.floor(J.t * 20) % 2 ? 0xffc080 : 0xffffff) : 0xffffff);
+      sp.setAlpha(j.inv > 0 && !(j.doce > 0) && !J.fim && Math.floor(J.t * 14) % 2 ? 0.35 : 1); sp.setTint(j.doce > 0 ? [0xffffff, 0xff9ad0, 0xffe27a, 0x9affc0, 0x9ad0ff][Math.floor(J.t * (j.doce < 1.5 ? 6 : 14)) % 5] : j.turbo > 0 ? (Math.floor(J.t * 20) % 2 ? 0xffc080 : 0xffffff) : 0xffffff);
       this.sombraDe(j.sombra, j, mont ? 1.15 : 0.62); this.desenharEscudo(j.escudo, dt);
     }
+    j.sombrinha.setVisible(j.flutua && !J.fim); if (j.flutua) j.sombrinha.setPosition(j.x + 14 * j.dir, j.y - (mont ? 92 : 44)).setRotation(Math.sin(J.t * 5) * 0.12);
+    if (j.doce > 0 && Math.random() < dt * 24) this.voar("ponto", j.x + sorteio(-34, 34), j.y - sorteio(10, 110), { esc: sorteio(0.5, 1.1), vy: -60, t: 0.5, cor: [0xffb0d0, 0xffe27a, 0x9ad0ff][Math.floor(Math.random() * 3)], soma: true, giro: 5 });
     const G = j.lingua, vis = !!G && G.comp > 6 && mont; j.linguaM.setVisible(vis); j.linguaP.setVisible(vis);
     if (vis) { const b = this.bocaCaju(j), p = this.pontaLingua(j), a = Math.atan2(p.y - b.y, p.x - b.x), c = Math.hypot(p.x - b.x, p.y - b.y); j.linguaM.setPosition(b.x, b.y).setDisplaySize(c, 18 * PX * 1.1).setRotation(a); j.linguaP.setPosition(p.x, p.y).setRotation(a).setScale(PX * 1.15); }
     if (J.luz) J.luz.setPosition(j.x, j.y - 60);
@@ -955,7 +980,7 @@ const Jogo = {
     for (const m of J.motos) if (m.estado === "vem") { m.sp.setPosition(m.x, m.y + 2 + Math.sin(t * 40) * 1.4).setRotation(0.02 * Math.sin(t * 17)); m.sb.setPosition(m.x, CHAO + 1); }
     for (const s of J.tiros) {
       if (s.espera > 0) { s.sp.setVisible(false); s.brilho?.setVisible(false); continue; } s.sp.setVisible(true).setPosition(s.x, s.y - (s.preso ? 12 : 0));
-      if (s.tipo === "fogo") s.sp.setTexture("o_fogo" + (Math.floor(t * 14) % 2)).setFlipX(s.vx < 0); if (s.tipo === "papel") s.sp.setTexture("o_papel" + (Math.floor(t * 10) % 2)).setRotation(t * 5); if (s.tipo === "esfera") s.sp.setRotation(t * 6); if (s.tipo === "coisa") s.sp.setRotation(t * 4); if (s.tipo === "palavra") s.sp.setScale(1 + Math.sin(t * 20) * 0.05);
+      if (s.tipo === "fogo") s.sp.setTexture("o_fogo" + (Math.floor(t * 14) % 2)).setFlipX(s.vx < 0); if (s.tipo === "papel") s.sp.setTexture("o_papel" + (Math.floor(t * 10) % 2)).setRotation(t * 5); if (s.tipo === "esfera") s.sp.setRotation(t * 6); if (s.tipo === "chinelo") s.sp.setRotation(t * 19 * (s.vx < 0 ? -1 : 1)); if (s.tipo === "coisa") s.sp.setRotation(t * 4); if (s.tipo === "palavra") s.sp.setScale(1 + Math.sin(t * 20) * 0.05);
       if (s.tipo === "fogo" && Math.random() < dt * 40) this.voar("ponto", s.x, s.y, { esc: sorteio(0.6, 1.2), vy: -40, t: 0.3, cor: 0xff9a3c, soma: true });
       s.brilho?.setVisible(true).setPosition(s.x, s.y);
     }

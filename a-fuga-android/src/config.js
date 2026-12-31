@@ -9,6 +9,7 @@ const JOGADOR = {
   vel: 290, velMontado: 335, velTurbo: 470,
   pulo: 805, puloMontado: 850, gravidade: 2100,
   caldo: 8, velCaldo: 1.32,     // caldo de cana: quantos segundos dura e quanto aumenta a velocidade
+  doce: 7,                      // brigadeiro: segundos invencível
   vidas: 3, invencivel: 1.6,    // segundos sem levar dano depois de apanhar
   soco: 0.3, alcanceSoco: 46,
   lingua: 0.17, alcanceLingua: 250,   // tempo de ida e distância da linguada
@@ -99,6 +100,9 @@ const MAX_ITENS = 9;
 const ITENS_LOJA = {
   pastel: { nome: "Pastel", preco: 40, efeito: "Recupera 2 vidas" },
   caldo: { nome: "Caldo de cana", preco: 25, efeito: `Corre mais por ${JOGADOR.caldo} segundos` },
+  chinelo: { nome: "Chinelo bumerangue", preco: 30, rende: 3, efeito: "3 arremessos: vai, volta e derruba" },
+  brigadeiro: { nome: "Brigadeiro", preco: 60, efeito: `Ninguém te machuca por ${JOGADOR.doce} segundos` },
+  sombrinha: { nome: "Sombrinha de frevo", preco: 35, efeito: "Abre sozinha e salva de uma queda" },
 };
 
 // cores do Caju à venda na loja (com moedas do jogo): [corpo, sombra do corpo, crista], do escuro ao claro

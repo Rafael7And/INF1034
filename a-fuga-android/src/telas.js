@@ -70,13 +70,13 @@ const Telas = {
 
   // mostra o poder do Caju: bolas de fogo que sobram, ou quanto tempo falta para o poder acabar
   poder() {
-    const j = J.j, d = $("poder"), qual = (j.montado && j.poder) || (j.caldo > 0 ? "caldo" : null), k = qual === "fogo" ? qual + j.fogo : qual;
+    const j = J.j, d = $("poder"), qual = (j.montado && j.poder) || (j.doce > 0 ? "doce" : j.caldo > 0 ? "caldo" : null), k = qual === "fogo" ? qual + j.fogo : qual;
     if (d.dataset.k !== String(k)) {
       d.dataset.k = k; d.hidden = !qual;
       if (qual === "fogo") { d.innerHTML = [1, 2, 3].map((i) => `<img src="arte/objetos/fogo0.png" alt="" class="${i > j.fogo ? "vazio" : ""}">`).join(""); d.setAttribute("aria-label", j.fogo + " bolas de fogo"); }
-      else if (qual) { d.innerHTML = `${qual === "caldo" ? '<img src="arte/objetos/caldo.png" alt="">' : ""}<b>${{ escudo: "ESCUDO", turbo: "TURBO", helice: "PULO NO AR", caldo: "CALDO DE CANA" }[qual]}</b>${qual === "escudo" ? "" : '<span class="tubo"><i></i></span>'}`; d.removeAttribute("aria-label"); }
+      else if (qual) { d.innerHTML = `${qual === "caldo" || qual === "doce" ? `<img src="arte/objetos/${qual === "doce" ? "brigadeiro" : qual}.png" alt="">` : ""}<b>${{ escudo: "ESCUDO", turbo: "TURBO", helice: "PULO NO AR", caldo: "CALDO DE CANA", doce: "INVENCÍVEL" }[qual]}</b>${qual === "escudo" ? "" : '<span class="tubo"><i></i></span>'}`; d.removeAttribute("aria-label"); }
     }
-    const barra = qual && d.querySelector("i"); if (barra) barra.style.width = (100 * (qual === "turbo" ? j.turbo / 5 : qual === "caldo" ? j.caldo / JOGADOR.caldo : j.helice / 12)).toFixed(0) + "%";
+    const barra = qual && d.querySelector("i"); if (barra) barra.style.width = (100 * (qual === "turbo" ? j.turbo / 5 : qual === "doce" ? j.doce / JOGADOR.doce : qual === "caldo" ? j.caldo / JOGADOR.caldo : j.helice / 12)).toFixed(0) + "%";
   },
 
   alternarPausa() {
@@ -108,9 +108,9 @@ const Telas = {
     this.retrato($("foto-compra"), id); this.perguntar(id, c, `Comprar o Caju ${c.nome}?`, "");
   },
   escolherItem(id) {
-    const c = ITENS_LOJA[id], cv = $("foto-compra"), g = cv.getContext("2d"), im = S.textures.get("o_" + id).getSourceImage(), k = 2.6;
+    const c = ITENS_LOJA[id], cv = $("foto-compra"), g = cv.getContext("2d"), im = S.textures.get("o_" + id).getSourceImage(), k = Math.min(2.6, 170 / im.height);
     g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.drawImage(im, (cv.width - im.width * k) / 2, (cv.height - im.height * k) / 2, im.width * k, im.height * k);
-    this.perguntar(id, c, `Comprar 1 ${c.nome.toLowerCase()}?`, " Na fase, aperte o botão dele para usar.");
+    this.perguntar(id, c, `Comprar ${c.nome.toLowerCase()}?`, id === "sombrinha" ? " Ela abre sozinha quando você cair num buraco." : c.rende ? ` Dá para jogar ${c.rende} vezes.` : " Na fase, aperte o botão dele para usar.");
   },
   perguntar(id, c, titulo, mais) {
     this.compra = { id, hora: performance.now() };
