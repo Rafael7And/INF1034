@@ -39,6 +39,7 @@ const Jogo = {
     const nova = (n, w, h, f) => { if (c.textures.exists(n)) return; const t = c.textures.createCanvas(n, w, h); f(t.getContext()); t.refresh(); };
     nova("ponto", 8, 8, (x) => { x.fillStyle = "#fff"; x.fillRect(0, 0, 8, 8); });
     nova("pilar", 14, 64, (x) => { for (const [cor, a, l] of [["#1a1022", 0, 14], ["#fff", 2, 10], ["#ddd", 4, 8], ["#a9a9b4", 8, 4]]) { x.fillStyle = cor; x.fillRect(a, 0, l, 64); } });
+    nova("seta", 44, 50, (x) => { for (const [cor, e] of [["#1a1022", 9], ["#ffd84a", 3]]) { x.strokeStyle = x.fillStyle = cor; x.lineWidth = e; x.lineJoin = "round"; x.beginPath(); for (const [a, b] of [[22, 6], [38, 24], [29, 24], [29, 43], [15, 43], [15, 24], [6, 24]]) x.lineTo(a, b); x.closePath(); x.stroke(); x.fill(); } });
     nova("sombra", 128, 32, (x) => { x.scale(1, 0.25); const g = x.createRadialGradient(64, 64, 8, 64, 64, 62); g.addColorStop(0, "rgba(14,8,34,.55)"); g.addColorStop(0.6, "rgba(14,8,34,.4)"); g.addColorStop(1, "rgba(14,8,34,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
     nova("brilho", 128, 128, (x) => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
     nova("poeira", 32, 32, (x) => { x.fillStyle = "#fff"; for (const [a, b, r] of [[10, 18, 8], [20, 14, 9], [23, 21, 7], [15, 23, 7]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); } });
@@ -123,7 +124,8 @@ const Jogo = {
       case "P": this.inimigo("panfleteiro", x, base, atras); break;
       case "d": this.inimigo("drone", x, c.y + 20, atras); break;
       case "W": if (!atras) J.motos.push({ gatilho: x, estado: "espera", t: 0, x: 0 }); break;
-      case "T": J.molas.push({ x, y: base, l: 92, topo: base - 66, t: 0, sp: por("o_trampolim", x, base, PX * 0.95, 12) }); break;
+      case "T": J.molas.push({ x, y: base, l: 92, topo: base - 66, t: 0, sp: por("o_trampolim", x, base, PX * 0.95, 12),
+        luz: por("brilho", x, base - 42, 1.3, 10, 0.5, 0.5).setBlendMode("ADD").setTint(0xffe070), seta: por("seta", x, base - 84, 0.8, 13) }); break;
       case "O": J.caindo.push({ x, y: c.y + 30, y0: c.y + 30, vy: 0, estado: "preso", t: 0, sp: por("o_" + fase.cai, x, c.y + 30, PX * 1.05, 16, 0.5, 0.6) }); break;
       case "=": case "x": case "<": case "^": {
         const l = c.letra === "=" ? c.tam * TAM : c.letra === "x" ? 62 : 118, cx = c.letra === "=" ? c.x + l / 2 : x;
@@ -670,7 +672,11 @@ const Jogo = {
     for (const i of J.itens) i.sp.setPosition(i.x, i.y - 4 + Math.sin(t * 5) * 4);
     for (const b of J.barras) { const v = Math.abs(b.x - cam - L / 2) < L / 2 + b.l && b.y < 700, tr = b.tipo === "x" && b.pisou && b.cai < 1 ? Math.sin(t * 70) * 2 : 0; for (const [s, dx] of b.partes) { s.setVisible(v); s.setPosition(b.x + dx + tr, b.y); } }
     for (const o of J.caindo) if (o.sp.visible && !o.preso) o.sp.setPosition(o.x + (o.estado === "treme" ? Math.sin(t * 60) * 3 : 0), o.y).setRotation(o.estado === "cai" ? o.y * 0.02 : Math.sin(t * 2 + o.x) * 0.06); else if (o.preso) o.sp.setPosition(o.x, o.y - 10);
-    for (const m of J.molas) m.sp.setTexture(m.t > 0.08 ? "o_trampolim_baixo" : "o_trampolim");
+    for (const m of J.molas) {                               // brilho e seta avisam que dá para pular em cima
+      const p = Math.sin(t * 5); m.sp.setTexture(m.t > 0.08 ? "o_trampolim_baixo" : "o_trampolim");
+      m.luz.setAlpha(0.72 + p * 0.25).setScale(1.6 + p * 0.12); m.seta.setY(m.y - 82 - Math.abs(p) * 12).setVisible(m.t <= 0);
+      if (!Salvar.dados.viuMola && Math.abs(m.x - J.j.x) < 330) { Salvar.dados.viuMola = true; Salvar.gravar(); Telas.dica("Pule em cima do guarda-sol rosa para voar alto!", 4); }
+    }
     for (const b of J.bandeiras) if (b.ok) b.sp.setTexture("o_bandeira_ok" + (Math.floor(t * 7) % 4));
     for (const m of J.motos) if (m.estado === "vem") { m.sp.setPosition(m.x, m.y + 2 + Math.sin(t * 40) * 1.4).setRotation(0.02 * Math.sin(t * 17)); m.sb.setPosition(m.x, CHAO + 1); }
     for (const s of J.tiros) {
