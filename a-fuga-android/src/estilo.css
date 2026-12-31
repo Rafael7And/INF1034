@@ -55,7 +55,9 @@ p { margin: 0; text-shadow: 0 2px 0 #0008; }
 #dica { position: fixed; z-index: 4; left: 50%; top: 24%; transform: translateX(-50%); width: max-content; max-width: 86vw; text-align: center; font-size: 1.6em; line-height: 1.15; pointer-events: none; color: #ffe27a; text-shadow: 0 3px 0 #120a14, 3px 0 0 #120a14, -3px 0 0 #120a14, 0 -3px 0 #120a14; transition: opacity 0.4s; } #dica.sai { opacity: 0; }
 
 /* botões de toque */
-#toque { position: fixed; inset: 0; z-index: 2; display: none; touch-action: none; } .com-toque #toque { display: block; }
+#toque { position: fixed; inset: 0; z-index: 2; touch-action: none; } #toque[hidden], .sem-botoes:not(.com-toque) #toque { display: none; }
+.com-toque .so-computador { display: none; } body:not(.com-toque) #toque [data-acao] { cursor: pointer; } body:not(.com-toque) .mao { zoom: 0.8; }
+body:not(.com-toque) [data-tecla]::after { content: attr(data-tecla); position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #120a14; padding: 0 9px; border-radius: 9px; font-size: 1.15em; line-height: 1.35; } body:not(.com-toque) :is([data-acao="esq"], [data-acao="dir"], [data-acao="baixo"])::after { display: none; }
 .mao { position: absolute; bottom: calc(16px + var(--base)); display: flex; align-items: flex-end; gap: calc(var(--u) * 2.4); } .mao.esq { left: calc(18px + var(--esq)); } .mao.dir { right: calc(18px + var(--dir)); }
 [data-acao] { --t: clamp(56px, calc(var(--u) * 17), 104px); position: relative; width: var(--t); height: var(--t); border-radius: 50%; background: #120a1466; border: 3px solid #ffffffa6; display: grid; place-items: center; }
 [data-acao].apertado { background: #ffffff73; transform: scale(0.93); }
