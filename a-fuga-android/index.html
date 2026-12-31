@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A FUGA</title>
+<meta name="claude:search" content="A FUGA, jogo de plataforma em pixel art com 9 fases e modo infinito. O jogador corre, pula, soca e monta no dinossauro Caju, que engole inimigos com a língua. Tem o cachorro caramelo, fase de barco, passagens secretas, mapa da viagem, chefes, moedas, loja de cores e botões de toque. Side-scrolling platformer game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a1a">
+<link rel="stylesheet" href="src/estilo.css">
+</head>
+<body class="no-menu">
+<div id="tela"></div>
+
+<div id="placar" hidden>
+  <div class="lado"><div id="vidas" role="img"></div>
+    <div class="conta"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="moedas">0</b><span id="arma" hidden><img src="arte/objetos/laser.png" alt="Laser"><b id="municao">0</b></span></div><div id="poder" hidden></div></div>
+  <div id="chefe" hidden><strong id="nome-chefe"></strong><div class="tubo"><i id="vida-chefe"></i></div></div>
+  <div class="lado direita"><span class="pts"><b id="pontos">0</b> pontos</span><button id="botao-pausa" aria-label="Pausar"><i></i><i></i></button></div>
+</div>
+<div id="dica" role="status" hidden></div>
+
+<div id="toque" hidden>
+  <div class="mao itens"><span data-acao="caramelo" data-tecla="C" data-icone="caramelo" role="button" aria-label="Jogar o osso e chamar o caramelo"><b></b></span><span data-acao="pastel" data-tecla="1" data-icone="pastel" role="button" aria-label="Comer pastel" hidden><b></b></span><span data-acao="caldo" data-tecla="2" data-icone="caldo" role="button" aria-label="Beber caldo de cana" hidden><b></b></span><span data-acao="chinelo" data-tecla="3" data-icone="chinelo" role="button" aria-label="Jogar o chinelo" hidden><b></b></span><span data-acao="brigadeiro" data-tecla="4" data-icone="brigadeiro" role="button" aria-label="Comer brigadeiro" hidden><b></b></span><span data-acao="sombrinha" data-icone="sombrinha" role="button" aria-label="Sombrinha de frevo, abre sozinha" hidden><b></b></span></div>
+  <div class="mao esq"><span data-acao="esq" data-tecla="←" role="button" aria-label="Esquerda"></span><span data-acao="baixo" data-tecla="↓" role="button" aria-label="Agachar"></span><span data-acao="dir" data-tecla="→" role="button" aria-label="Direita"></span></div>
+  <div class="mao dir"><span data-acao="poder" data-tecla="X" data-icone="fogo" role="button" aria-label="Poder" hidden><b></b></span><span data-acao="ataque" data-tecla="Z" data-icone="soco" role="button" aria-label="Soco"></span><span data-acao="pulo" data-tecla="Espaço" role="button" aria-label="Pular"></span></div>
+</div>
+
+<section class="tela" id="tela-carga"><h1 class="logo">A FUGA</h1><div class="tubo"><i id="barra-carga"></i></div><p id="aviso-carga">Carregando…</p></section>
+
+<section class="tela" id="tela-inicio" hidden>
+  <img class="capa" src="arte/caju/m_boca.png" alt="O herói montado no dinossauro Caju">
+  <div class="menu"><h1 class="logo">A FUGA</h1>
+    <button class="forte" id="botao-jogar">Modo história</button>
+    <button id="botao-infinito">Modo infinito<small id="recorde-inicio"></small></button>
+    <button data-vai="fases">Escolher fase</button>
+    <button data-vai="loja">Loja do Caju</button>
+    <div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button><button class="leve so-computador" data-opcao="botoes"></button></div>
+  </div>
+</section>
+
+<section class="tela" id="tela-fases" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Escolha a fase</h2><button class="leve" id="botao-mapa">Ver o mapa</button></header><div id="lista-fases"></div></section>
+
+<section class="tela" id="tela-loja" hidden><header><button class="leve" data-vai="inicio">Voltar</button><h2>Loja do Caju</h2><span class="cofre"><img src="arte/objetos/moeda0.png" alt="Moedas"><b id="cofre">0</b></span></header><h3>Para usar na fase</h3><div id="lista-itens"></div><h3>Cores do Caju</h3><div id="lista-cores"></div>
+  <div id="confirmar" class="escura" role="dialog" aria-modal="true" aria-labelledby="titulo-compra" hidden><div class="cartao"><canvas id="foto-compra" width="236" height="190"></canvas><h2 id="titulo-compra"></h2><p id="texto-compra"></p><div class="linha"><button class="leve" id="botao-cancelar">Cancelar</button><button class="forte" id="botao-confirmar">Confirmar</button></div></div></div></section>
+
+<section class="tela escura" id="tela-pausa" hidden><div class="menu"><h2>Pausa</h2><button class="forte" id="botao-continuar">Continuar</button><button id="botao-recomecar">Recomeçar a fase</button><button data-vai="inicio">Sair para o menu</button><div class="linha"><button class="leve" data-opcao="som"></button><button class="leve" data-opcao="musica"></button><button class="leve so-computador" data-opcao="botoes"></button></div></div></section>
+
+<section class="tela escura" id="tela-preso" hidden><div class="menu"><h2 class="ruim">FOI PRESO!</h2><p id="texto-preso"></p><button class="forte" id="botao-tentar">Fugir de novo</button><button data-vai="inicio">Sair para o menu</button></div></section>
+
+<section class="tela escura" id="tela-vitoria" hidden><div class="menu larga"><h2 id="titulo-vitoria" class="bom"></h2><div id="estrelas-vitoria" class="estrelas grande"></div><ul id="dados-vitoria"></ul><p id="pontos-vitoria"></p><div class="linha"><button id="botao-de-novo">Jogar de novo</button><button data-vai="fases">Fases</button><button class="forte" id="botao-proxima">Próxima fase</button></div></div></section>
+
+<section class="tela escura" id="tela-par" hidden><div class="cartao" role="dialog" aria-modal="true" aria-label="Par ou ímpar"><small id="par-nome"></small>
+  <div id="par-escolha"><h2>PAR OU ÍMPAR?</h2><p>Se você ganhar, o chefe começa tonto.</p><div class="linha"><button class="leve" data-lado="par">Par</button><button class="leve" data-lado="impar">Ímpar</button></div><p>Quantos dedos você vai colocar?</p><div class="dedos"><button class="leve" data-dedos="0">0</button><button class="leve" data-dedos="1">1</button><button class="leve" data-dedos="2">2</button><button class="leve" data-dedos="3">3</button><button class="leve" data-dedos="4">4</button><button class="leve" data-dedos="5">5</button><button class="leve" data-dedos="6">6</button><button class="leve" data-dedos="7">7</button><button class="leve" data-dedos="8">8</button><button class="leve" data-dedos="9">9</button><button class="leve" data-dedos="10">10</button></div><button class="forte" id="botao-par">Jogar</button></div>
+  <div id="par-fim" hidden><h2 id="par-titulo"></h2><div class="disputa"><div><small>Você</small><div id="par-eu"></div></div><div><small>Chefe</small><div id="par-ele"></div></div></div><p id="par-soma"></p><p id="par-texto"></p><button class="forte" id="botao-lutar">Lutar!</button></div></div></section>
+
+<section class="tela" id="tela-mapa" hidden><div id="mapa"><img class="fundo-mapa" src="arte/mapa.png" alt="Mapa da viagem, do Rio de Janeiro até a fronteira da Argentina"><div id="pontos-mapa"></div><img id="van-mapa" src="arte/objetos/van.png" alt=""></div>
+  <div class="rodape"><button class="leve" data-vai="inicio">Menu</button><p><strong id="titulo-mapa"></strong><small id="cidade-mapa"></small></p><button class="forte" id="botao-viajar">Jogar</button></div></section>
+
+<section class="tela escura" id="tela-infinito" hidden><div class="menu"><h2 class="ruim">PEGARAM VOCÊ!</h2><p id="texto-infinito" class="grandao"></p><p id="recorde-infinito" class="bom"></p><p id="dados-infinito"></p><button class="forte" id="botao-infinito-de-novo">Tentar de novo</button><button data-vai="inicio">Sair para o menu</button></div></section>
+
+<div id="vire"><p>Vire o celular de lado para jogar</p></div>
+
+<script src="lib/phaser.min.js"></script>
+<script src="src/config.js"></script>
+<script src="src/fases.js"></script>
+<script src="src/salvar.js"></script>
+<script src="src/loja.js"></script>
+<script src="src/som.js"></script>
+<script src="src/controles.js"></script>
+<script src="src/jogo.js"></script>
+<script src="src/telas.js"></script>
+</body>
+</html>
